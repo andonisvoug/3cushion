@@ -240,7 +240,25 @@
   .sbbig.plus{background:linear-gradient(180deg,#2fb377,#1f8a5b);color:#fff;font-size:34px;padding:26px 10px;border:0}
   .sbbig.plus small{display:block;font-size:13px;font-weight:600;opacity:.9}
   .sbbig.miss{background:rgba(212,67,62,.2);border-color:#d4433e;color:#ffb3b0;font-size:16px}
-  .sbbig.und{flex:0 0 72px;font-size:22px}
+  .sbbig.und{flex:0 0 64px;font-size:24px}
+  .sbmain .sbbig{min-height:clamp(84px,20vh,170px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px}
+  .sbmain .sbbig.plus{flex:1.25}
+  .sbbig.miss span{display:block;font-size:17px;line-height:1.15}
+  .sbbig.miss small{display:block;font-size:12px;font-weight:600;opacity:.85}
+  .vshare .fbk{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(180deg,#2f7bf0,#1658c8);color:#fff;border:0;font-size:16px;padding:12px}
+  @media (max-height:800px){
+    .sbwrap{padding-top:6px}
+    .sbinfo{margin:4px 0}.sbclock{margin:-2px 0 4px}
+    .sbp{padding:6px 6px}
+    .sbpts{font-size:52px}
+    .sbst{margin-top:2px;line-height:1.45;font-size:11px}
+    .vshare{margin:0 0 6px}.vshare .vib,.vshare .fbk{padding:9px;font-size:15px}
+    .vrow{margin-top:6px}
+    .sbctl{padding-top:8px;gap:6px}
+    .sbmain .sbbig{min-height:clamp(76px,15vh,120px)}
+    .sbbig.plus{font-size:30px}
+  }
+  @media (max-height:640px){ .sbst{display:none} .sbpts{font-size:44px} .sbclock{display:none} }
   .sbbig.ok{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--onacc);border:0}
   .sbbig.sug{border-color:var(--gold)}
   .sbsmall{background:none;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;color:var(--muted);cursor:pointer}
@@ -1337,7 +1355,7 @@ function phoneChip(name){
   var p = phoneFor(name); if (!p) return '';
   return '<button class="ph phc" data-copy="'+esc(p)+'" title="Αντιγραφή">📋 '+esc(p)+'</button>';
 }
-function copyText(t){
+function copyText(t, where){
   var ok = false;
   try {
     var ta = document.createElement('textarea');
@@ -1351,7 +1369,8 @@ function copyText(t){
   } catch(e){ ok = false; }
   if (!ok && navigator.clipboard){ try { navigator.clipboard.writeText(t); ok = true; } catch(e){} }
   var isMsg = t.length > 25 || /\n/.test(t);
-  if (isMsg) toast(ok ? '📋 Το μήνυμα αντιγράφηκε — επικολλήστε το στην ομάδα Viber' : 'Δεν αντιγράφηκε — πατήστε «📣 Ειδοποίηση στο Viber»');
+  if (where === 'fb') toast(ok ? '📋 Το μήνυμα αντιγράφηκε — στο Facebook επιλέξτε «Κοινοποίηση σε ομάδα» και κάντε Επικόλληση' : 'Δεν αντιγράφηκε — γράψτε το μήνυμα στο Facebook');
+  else if (isMsg) toast(ok ? '📋 Το μήνυμα αντιγράφηκε — επικολλήστε το στην ομάδα Viber' : 'Δεν αντιγράφηκε — πατήστε «📣 Ειδοποίηση στο Viber»');
   else toast(ok ? '📋 Ο αριθμός '+t+' αντιγράφηκε — επικολλήστε τον στο Τηλέφωνο ή στο Viber' : 'Αριθμός: '+t);
 }
 function toast(msg){
@@ -1602,10 +1621,10 @@ function renderSB(){
         '<div class="sbrow"><button class="sbbig" data-tie="A">'+esc(shortN(nA))+'</button><button class="sbbig" data-tie="B">'+esc(shortN(nB))+'</button></div>' +
         '<button class="sbsmall" id="sbUndo">↶ Αναίρεση</button>';
     } else {
-      ctl = '<button class="sbbig plus" id="sbPlus">+1 <small>'+esc(shortN(c.active==='A'?nA:nB))+'</small></button>' +
-        '<div class="sbrow"><button class="sbbig miss" id="sbMiss">❌ Αστοχία'+(c.fin?' · τέλος σετ':' · αλλαγή')+'</button><button class="sbbig und" id="sbUndo">↶</button></div>';
+      ctl = '<div class="sbrow sbmain"><button class="sbbig plus" id="sbPlus">+1 <small>'+esc(shortN(c.active==='A'?nA:nB))+'</small></button>' +
+        '<button class="sbbig miss" id="sbMiss">❌<span>Αστοχία</span><small>'+(c.fin?'τέλος σετ':'αλλαγή παίκτη')+'</small></button><button class="sbbig und" id="sbUndo">↶</button></div>';
     }
-    if (S.notified && !S.done) ctl += '<div class="sbrow" style="margin-top:2px"><a class="sbsmall" href="viber://forward?text='+encodeURIComponent(viberText(SB.id))+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📣 Ξανά στο Viber</a><button class="sbsmall" data-copy="'+esc(viberText(SB.id))+'">📋 Αντιγραφή μηνύματος</button></div>';
+    if (S.notified && !S.done) ctl += '<div class="sbrow" style="margin-top:2px"><a class="sbsmall" href="viber://forward?text='+encodeURIComponent(viberText(SB.id))+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📣 Ξανά Viber</a><a class="sbsmall" href="'+esc(fbShareUrl(SB.id))+'" target="_blank" rel="noopener" data-fbtext="'+esc(viberText(SB.id))+'" style="text-align:center;text-decoration:none">📘 Facebook</a><button class="sbsmall" data-copy="'+esc(viberText(SB.id))+'">📋 Αντιγραφή</button></div>';
     ctl += '<div class="sbrow" style="margin-top:6px"><button class="sbsmall" id="sbCorr" style="color:var(--gold2);border-color:var(--gold)">✏️ Διόρθωση σκορ</button><button class="sbsmall" id="sbSwap">⇄ Αλλαγή σειράς</button><button class="sbsmall" id="sbStop">🛑 Τερματισμός</button></div>';
   } else {
     ctl = '<div class="sbmsg" style="font-size:12px;color:var(--muted)">Ανανεώνεται αυτόματα κάθε λίγα δευτερόλεπτα</div>';
@@ -1645,6 +1664,7 @@ function renderSB(){
     S.video = u; renderSB(); syncLive(); toast('🎥 Το βίντεο συνδέθηκε — φαίνεται σε όλους');
   };
   if ((b = document.getElementById('vidIn'))) b.onkeydown = function(e){ if (e.key==='Enter') document.getElementById('vidSave').click(); };
+  if ((b = document.getElementById('vidOther'))) b.onclick = function(){ window.SB_VIDIN = true; renderSB(); var i = document.getElementById('vidIn'); if (i) i.focus(); };
   if ((b = document.getElementById('vidOff'))) b.onclick = function(){ S.noVideo = true; renderSB(); syncLive(); toast('Χωρίς βίντεο — μόνο live σκορ'); };
   if ((b = document.getElementById('vidOn'))) b.onclick = function(){ S.noVideo = false; renderSB(); syncLive(); toast('🎥 Ο αγώνας μεταδίδεται σε βίντεο'); };
   if ((b = document.getElementById('vidEdit'))) b.onclick = function(){
@@ -1806,10 +1826,17 @@ function viberText(id){
   var msg = tpl.replace(/\\n/g,'\n').replace(/\{(\w+)\}/g, function(m,k){ return vals.hasOwnProperty(k) ? vals[k] : m; });
   return msg.split('\n').filter(function(line){ return !/:\s*$/.test(line.trim()) || line.indexOf('http')>=0; }).join('\n').trim();
 }
+function shareLink(id){
+  var LS = (SB && SB.id===id && SB.S) ? SB.S : LIVEMAP[id];
+  var v = matchVideo(LS || {});
+  return v || T('AppLink') || location.href;
+}
+function fbShareUrl(id){ return 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareLink(id)); }
 function viberShareHtml(id, highlight){
   var t = viberText(id);
-  return '<div class="vshare'+(highlight?' hl':'')+'"><a class="sbbig vib" href="viber://forward?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener" data-vib="1">📣 Ειδοποίηση στο Viber</a>' +
-    '<button class="sbsmall" data-copy="'+esc(t)+'" style="flex:0 0 auto">📋 Αντιγραφή</button></div>';
+  return '<div class="vshare'+(highlight?' hl':'')+'"><a class="sbbig vib" href="viber://forward?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener" data-vib="1">📣 Viber</a>' +
+    '<a class="sbbig fbk" href="'+esc(fbShareUrl(id))+'" target="_blank" rel="noopener" data-fbtext="'+esc(t)+'">📘 Facebook</a>' +
+    '<button class="sbsmall" data-copy="'+esc(t)+'" style="flex:0 0 auto">📋</button></div>';
 }
 function markNotified(){
   if (SB && SB.S && !SB.S.notified){ SB.S.notified = true; syncLive(); setTimeout(renderSB, 300); }
@@ -1817,6 +1844,7 @@ function markNotified(){
 document.addEventListener('click', function(e){
   var a = e.target.closest && e.target.closest('[data-vib]'); if (a) markNotified();
   var c = e.target.closest && e.target.closest('.vshare [data-copy]'); if (c) markNotified();
+  var f = e.target.closest && e.target.closest('[data-fbtext]'); if (f){ copyText(f.getAttribute('data-fbtext'), 'fb'); markNotified(); }
 }, true);
 
 /* ---- online-now counter ---- */
@@ -1861,8 +1889,8 @@ function videoEditorHtml(S){
   if (S.noVideo) return '<div class="vrow"><span>🎥 Βίντεο: <b>όχι</b> — μόνο live σκορ</span><button class="sbsmall" id="vidOn">🎥 Υπάρχει βίντεο</button></div>';
   var off = '<button class="sbsmall" id="vidOff" title="Ο αγώνας δεν μεταδίδεται σε βίντεο">🚫 Χωρίς βίντεο</button>';
   if (S.video) return '<div class="vrow"><span>🎥 Live video: <b>συνδέθηκε</b></span>'+videoBtn(S.video, true)+'<button class="sbsmall" id="vidEdit">Αλλαγή</button>'+off+'</div>';
-  return (fixedVideo() ? '<div class="vrow" style="margin-bottom:-4px"><span>🎥 Χρησιμοποιείται το μόνιμο link βίντεο. Για ξεχωριστό link αγώνα, επικολλήστε το εδώ:</span></div>' : '') +
-    '<div class="vrow"><input id="vidIn" placeholder="🎥 Link live video αγώνα — προαιρετικό" inputmode="url" autocomplete="off"><button class="sbsmall" id="vidSave" style="flex:0 0 auto">OK</button>'+off+'</div>';
+  if (fixedVideo() && !window.SB_VIDIN) return '<div class="vrow"><span>🎥 Βίντεο: <b>ναι</b> — κανάλι YouTube</span><button class="sbsmall" id="vidOther">Άλλο link</button>'+off+'</div>';
+  return '<div class="vrow"><input id="vidIn" placeholder="🎥 Link live video αγώνα" inputmode="url" autocomplete="off"><button class="sbsmall" id="vidSave" style="flex:0 0 auto">OK</button>'+off+'</div>';
 }
 document.addEventListener('click', function(e){
   var v = e.target.closest && e.target.closest('[data-vidlink]'); if (v) e.stopPropagation();
