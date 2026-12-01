@@ -272,6 +272,31 @@
   .stbl tr.srow td{border-bottom:0}
   .sbclock{text-align:center;font-size:13.5px;color:var(--muted);margin:-4px 0 8px;font-variant-numeric:tabular-nums}
   .sbclock b{color:var(--text)}
+  .shmini{background:none;border:1px solid var(--line);border-radius:10px;font-size:15px;padding:2px 8px;cursor:pointer;vertical-align:middle;margin-left:6px;color:var(--text)}
+  .sbbig.shlive{margin-top:12px;width:100%;font-size:16px;padding:12px;background:var(--card);border:1px solid var(--gold);color:var(--text)}
+  .shprev{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px;color:var(--text);max-height:30vh;overflow:auto}
+  .shgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .shb{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+  .shb.nat{grid-column:1/-1;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--onacc);border:0}
+  .shb.vib{background:linear-gradient(180deg,#7d5bd6,#5b3fb0);color:#fff;border:0}
+  .shb.wa{background:linear-gradient(180deg,#2ad06a,#1aa253);color:#fff;border:0}
+  .shb.fbk{background:linear-gradient(180deg,#2f7bf0,#1658c8);color:#fff;border:0}
+  .stks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+  .stk{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .stl{font-size:12px;color:var(--muted);font-weight:700}.stv{font-size:26px;font-weight:800;line-height:1.1}.sts{font-size:11px;color:var(--muted)}
+  .stm{font-size:11.5px;color:var(--muted);margin-top:4px}.stm b{color:var(--text)}
+  .sth{margin:14px 0 6px;font-size:13px;color:var(--gold2)}
+  .brow{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:3px 0}
+  .brow .bl{width:78px;flex:none;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brow .bb{flex:1;height:12px;background:rgba(var(--fg),.06);border-radius:6px;overflow:hidden}
+  .brow .bb i{display:block;height:100%;background:var(--gold);border-radius:6px}
+  .brow .bn{flex:none;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}.brow .bn small{color:var(--muted)}
+  .hgrid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:80px}
+  .hcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .hcol i{display:block;width:100%;background:var(--gold);border-radius:3px 3px 0 0}
+  .hcol span{font-size:9.5px;color:var(--muted);height:12px}
+  .st2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:520px){ .st2{grid-template-columns:1fr} .stv{font-size:22px} }
   .hls{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:16px}
   @media (max-width:520px){.hls{grid-template-columns:1fr 1fr}.hlv{font-size:20px}.hl{padding:8px 10px}}
   .hl{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px;min-width:0}
@@ -331,6 +356,7 @@
     <div class="hbtns">
     <span class="onl" id="onlineCnt" style="display:none" title="Άτομα με τη σελίδα ανοιχτή τώρα (τελευταία 30 δευτ.)"></span>
     <a class="adminBtn vidhdr" id="videoBtn" target="_blank" rel="noopener" style="display:none;text-decoration:none"></a>
+    <button class="adminBtn" id="shareBtn" title="Κοινοποίηση">📤</button>
     <button class="adminBtn" id="scoreBtn" style="color:var(--err);border-color:rgba(229,72,77,.5)">🎯 Σκορ</button>
     <button class="adminBtn" id="adminBtn">🔒 Διαχείριση</button>
     </div>
@@ -536,7 +562,7 @@ function uiAlert(msg){ uiConfirm(msg, null); }
 function alertErr(msg){ uiAlert(msg); }
 function showLoading(on){ document.getElementById('loading').classList.toggle('show', on); }
 
-function load(){ api('getData', [], function(d){ DATA = d; render(); loadContacts(); loadLive(); doPing(); }); }
+function load(){ api('getData', [], function(d){ DATA = d; render(); loadContacts(); loadLive(openFromHash); doPing(); logVisitOnce(); }); }
 function loadContacts(){ api('getContacts', [], function(c){ CONTACTS = c || []; if (DATA) render(); }, function(){}); }
 
 /* ================================================================
@@ -643,8 +669,9 @@ function render(){
     ? '<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📁 <span>Προβολή αρχείου: <b>'+esc(ARCH_VIEW.name)+'</b> ('+esc(ARCH_VIEW.archivedAt)+')</span><button class="btn pri" id="bBack" style="flex:none;padding:7px 12px">← Τρέχον τουρνουά</button></div>'
     : (nt ? '<div class="notice">📢 '+esc(nt)+'</div>' : '');
   if (ARCH_VIEW) document.getElementById('bBack').onclick = backToLive;
-  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
+  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
   if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones;
+    document.getElementById('bStats').onclick = openStats;
     document.getElementById('bExport').onclick = openExport; document.getElementById('bImport').onclick = openImport;
     document.getElementById('bNewT').onclick = openNewTournament; }
   if (TAB==='archive') renderArchive();
@@ -911,7 +938,7 @@ function openMatch(id){
 
 function openView(id){
   var o = R[id], m = o.def, r = o.rec;
-  var head = '<h3>Αγώνας '+m.no+' — '+esc(roundName(m))+'</h3><div class="meta">'+esc(whenText(r,true))+'</div>';
+  var head = '<h3>Αγώνας '+m.no+' — '+esc(roundName(m))+(ARCH_VIEW?'':' <button class="shmini" data-share="'+id+'" title="Κοινοποίηση">📤</button>')+'</h3><div class="meta">'+esc(whenText(r,true))+'</div>';
   var nA = o.pA ? pname(o.pA) : placeholder(m.a), nB = o.pB ? pname(o.pB) : placeholder(m.b);
   var ctr = (!ARCH_VIEW && (contactLinks(o.pA?nA:'') || contactLinks(o.pB?nB:''))) ? '<div class="ctrow"><span style="text-align:center">'+(o.pA?contactLinks(nA)+phoneChip(nA):'')+'</span><span style="text-align:center">'+(o.pB?contactLinks(nB)+phoneChip(nB):'')+'</span></div>' : '';
   if (!o.done){
@@ -1604,6 +1631,7 @@ function renderSB(){
   var body = '<div class="sbgrid">'+panel('A')+panel('B')+'</div>' + (hist ? '<div class="sbhist">'+hist+'</div>' : '');
   if (scoring && !S.done) body = (!S.notified ? viberShareHtml(SB.id, true) : '') + body + videoEditorHtml(S);
   if (!scoring && matchVideo(S)) body = '<div style="margin:2px 0 10px">'+videoBtn(matchVideo(S))+'</div>' + body;
+  if (!scoring) body = body + '<button class="sbbig shlive" data-share="'+SB.id+'">📤 Κοινοποίηση αγώνα</button>';
 
   var ctl = '';
   if (scoring){
@@ -1810,6 +1838,7 @@ function openScorer(){
   if (so) so.onclick = function(){ SPIN = null; SCORER = null; try { sessionStorage.removeItem('tc_spin'); sessionStorage.removeItem('tc_sname'); } catch(e){} closeDlg(); render(); };
 }
 document.getElementById('scoreBtn').onclick = openScorer;
+document.getElementById('shareBtn').onclick = function(){ openShare(''); };
 
 /* ---- Viber notification (one tap) ---- */
 function viberText(id){
@@ -1847,6 +1876,95 @@ document.addEventListener('click', function(e){
   var f = e.target.closest && e.target.closest('[data-fbtext]'); if (f){ copyText(f.getAttribute('data-fbtext'), 'fb'); markNotified(); }
 }, true);
 
+/* ---- admin: visitor statistics ---- */
+function openStats(){
+  openDlg('<h3>📊 Στατιστικά επισκεπτών</h3><div class="empty">Φόρτωση…</div>');
+  api('getStats', [PIN], function(st){
+    function dur(s){ s = Math.round(s||0); if (s < 60) return s+'″'; var m = Math.floor(s/60); if (m < 60) return m+'′ '+('0'+s%60).slice(-2)+'″'; return Math.floor(m/60)+'ώ '+(m%60)+'′'; }
+    function kpi(lbl, p){ return '<div class="stk"><div class="stl">'+lbl+'</div><div class="stv">'+p.visits+'</div><div class="sts">επισκέψεις</div>'+
+      '<div class="stm"><b>'+p.unique+'</b> άτομα · μ.ό. <b>'+dur(p.avgSec)+'</b></div></div>'; }
+    var maxD = Math.max.apply(null, st.days.map(function(d){ return d.v; }).concat([1]));
+    var days = st.days.slice(-14).map(function(d){
+      var dt = new Date(d.d+'T12:00:00'), lab = ['Κυ','Δε','Τρ','Τε','Πε','Πα','Σα'][dt.getDay()]+' '+dt.getDate()+'/'+(dt.getMonth()+1);
+      return '<div class="brow"><span class="bl">'+lab+'</span><span class="bb"><i style="width:'+Math.round(100*d.v/maxD)+'%"></i></span><span class="bn">'+d.v+'<small> · '+d.u+' άτ.'+(d.peak>1?' · max '+d.peak+' μαζί':'')+'</small></span></div>';
+    }).join('');
+    var maxH = Math.max.apply(null, st.hours.concat([1]));
+    var hrs = '<div class="hgrid">' + st.hours.map(function(v, i){ return '<div class="hcol" title="'+i+':00 — '+v+'"><i style="height:'+Math.max(2, Math.round(60*v/maxH))+'px"></i><span>'+(i%3===0?i:'')+'</span></div>'; }).join('') + '</div>';
+    function list(obj, names){ var ks = Object.keys(obj||{}), tot = ks.reduce(function(a,k){ return a+obj[k]; }, 0) || 1;
+      ks.sort(function(a,b){ return obj[b]-obj[a]; });
+      return ks.map(function(k){ return '<div class="brow"><span class="bl">'+esc((names&&names[k])||k)+'</span><span class="bb"><i style="width:'+Math.round(100*obj[k]/tot)+'%"></i></span><span class="bn">'+Math.round(100*obj[k]/tot)+'%</span></div>'; }).join('') || '<div class="meta">—</div>'; }
+    var mv = Object.keys(st.matches||{}).sort(function(a,b){ return st.matches[b]-st.matches[a]; }).slice(0,5).map(function(id){
+      var o = R[id]; return '<div class="brow"><span class="bl" style="width:auto;flex:1">'+(o ? esc(T('MatchWord')+' '+o.def.no+': '+shortN(pname(o.pA))+' – '+shortN(pname(o.pB))) : esc(id))+'</span><span class="bn">'+st.matches[id]+'</span></div>'; }).join('');
+    var h = '<h3>📊 Στατιστικά επισκεπτών</h3><div class="meta">Τώρα online: <b>'+st.online+'</b>'+(st.since?' · δεδομένα από '+esc(st.since):'')+'. Ανώνυμα — χωρίς ονόματα ή IP.</div>' +
+      '<div class="stks">'+kpi('Σήμερα', st.today)+kpi('7 ημέρες', st.d7)+kpi('30 ημέρες', st.d30)+'</div>' +
+      '<h4 class="sth">Ανά ημέρα (14 ημέρες)</h4>'+days +
+      '<h4 class="sth">Ώρες με την περισσότερη κίνηση (30 ημέρες)</h4>'+hrs +
+      '<div class="st2"><div><h4 class="sth">Συσκευές</h4>'+list(st.dev, {mobile:'📱 Κινητό', desktop:'💻 Υπολογιστής', tablet:'Tablet'})+'</div>' +
+      '<div><h4 class="sth">Από πού ήρθαν</h4>'+list(st.src, {viber:'Viber', facebook:'Facebook', whatsapp:'WhatsApp', copy:'Αντιγραμμένο link', share:'Κοινοποίηση κινητού', qr:'QR αφίσα'})+'</div></div>' +
+      (mv ? '<h4 class="sth">Αγώνες που άνοιξαν από κοινοποίηση</h4>'+mv : '') +
+      '<div class="meta" style="margin-top:10px">Επίσκεψη = κάθε άνοιγμα της σελίδας. Άτομα = διαφορετικές συσκευές. Οι δικές σας επισκέψεις μετράνε κι αυτές.</div>' +
+      '<div class="btns"><button class="btn" onclick="closeDlg()">Κλείσιμο</button></div>';
+    openDlg(h);
+  }, function(m){ openDlg('<h3>📊 Στατιστικά</h3><div class="err">'+esc(String(m && m.message || m))+'</div><div class="btns"><button class="btn" onclick="closeDlg()">Κλείσιμο</button></div>'); });
+}
+
+/* ---- sharing (for everyone) ---- */
+function baseLink(){ var l = T('AppLink'); if (!l) l = String(location.href).split('#')[0]; return l; }
+function linkWith(src, mid){ return baseLink() + '#' + (mid ? 'm='+encodeURIComponent(mid)+'&' : '') + 's=' + src; }
+function shareTextHome(){
+  var t = '🎱 ' + T('Title') + (T('Subtitle') ? '\n' + T('Subtitle') : '');
+  var ids = liveIds().filter(function(id){ return LIVEMAP[id]; });
+  if (ids.length){
+    t += '\n🔴 LIVE τώρα: ' + ids.map(function(id){ var o = R[id], w = setsWon(LIVEMAP[id]); return shortN(pname(o.pA))+' '+w[0]+'–'+w[1]+' '+shortN(pname(o.pB)); }).join(' · ');
+  }
+  return t + '\nΠυραμίδα, πρόγραμμα, αποτελέσματα & live σκορ:';
+}
+function shareTextMatch(id){
+  var o = R[id], m = o.def, r = o.rec || {}, nA = o.pA ? pname(o.pA) : placeholder(m.a), nB = o.pB ? pname(o.pB) : placeholder(m.b);
+  var head = T('MatchWord') + ' ' + m.no + ' · ' + roundName(m);
+  var S = LIVEMAP[id];
+  if (liveValid(id) && S){
+    var w = setsWon(S), c = S.cur, v = matchVideo(S);
+    var t = '🔴 LIVE: ' + nA + ' ' + w[0] + '–' + w[1] + ' ' + nB + '\n' + head;
+    if (c) t += '\nΣετ ' + c.n + ': ' + c.a + '–' + c.b + ' · ' + curInn(c) + ' ' + T('InningsShort');
+    if (v) t += '\n🎥 Βίντεο: ' + v;
+    return t + '\n📊 Live σκορ:';
+  }
+  if (o.done){
+    var ss = setsOf(r), sets = [];
+    for (var s = 1; s <= 3; s++) if (r['S'+s+'A'] !== '' && r['S'+s+'A'] != null && (r['S'+s+'W'])) sets.push(r['S'+s+'A'] + '–' + r['S'+s+'B']);
+    return '🏆 ' + pname(o.winner) + ' νίκησε!\n' + nA + ' ' + (r.WO==='Y' ? 'W.O.' : ss[0] + '–' + ss[1]) + ' ' + nB + '\n' + head + (sets.length ? '\nΣετ: ' + sets.join(', ') : '') + '\nΛεπτομέρειες:';
+  }
+  var when = whenText(r, true);
+  return '📅 ' + head + '\n' + nA + ' – ' + nB + (when ? '\n' + when : '') + '\nΠρόγραμμα & live σκορ:';
+}
+function openShare(mid){
+  var text = mid ? shareTextMatch(mid) : shareTextHome();
+  function full(src){ return text + '\n' + linkWith(src, mid); }
+  var native = !!navigator.share && !IS_GAS;
+  var h = '<h3>📤 Κοινοποίηση' + (mid ? ' αγώνα' : '') + '</h3>' +
+    '<pre class="shprev">' + esc(full('x').replace(/#.*$/, '')) + '</pre>' +
+    '<div class="shgrid">' +
+      (native ? '<button class="shb nat" id="shNative">📱 Κοινοποίηση…</button>' : '') +
+      '<a class="shb vib" href="viber://forward?text=' + encodeURIComponent(full('viber')) + '" target="_blank" rel="noopener">📣 Viber</a>' +
+      '<a class="shb wa" href="https://wa.me/?text=' + encodeURIComponent(full('whatsapp')) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
+      '<a class="shb fbk" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(linkWith('facebook', mid)) + '" target="_blank" rel="noopener" data-fbtext="' + esc(text) + '">📘 Facebook</a>' +
+      '<button class="shb" data-copy="' + esc(full('copy')) + '">📋 Αντιγραφή</button>' +
+    '</div><div class="btns"><button class="btn" onclick="closeDlg()">Κλείσιμο</button></div>';
+  openDlg(h);
+  var nb = document.getElementById('shNative');
+  if (nb) nb.onclick = function(){ navigator.share({ title: T('Title'), text: text, url: linkWith('share', mid) }).catch(function(){}); };
+}
+function openFromHash(){
+  var hp = hashParams(); if (!hp.m || !R[hp.m] || ARCH_VIEW) return;
+  var id = hp.m; try { history.replaceState(null, '', String(location.href).split('#')[0]); } catch(e){}
+  if (liveValid(id) && LIVEMAP[id]) viewLive(id); else if (!R[id].auto) openView(id);
+}
+document.addEventListener('click', function(e){
+  var s = e.target.closest && e.target.closest('[data-share]');
+  if (s){ e.preventDefault(); e.stopPropagation(); openShare(s.getAttribute('data-share') || ''); }
+}, true);
+
 /* ---- online-now counter ---- */
 var ONLINE_N = 0, CID = null;
 (function(){
@@ -1858,9 +1976,24 @@ function renderOnline(){
   if (!ONLINE_N || !ON('ShowOnline')){ el.style.display = 'none'; return; }
   el.style.display = ''; el.textContent = ONLINE_N + ' ' + T('OnlineWord');
 }
+var VID = 0;
+try { VID = +sessionStorage.getItem('tc_vid') || 0; } catch(e){}
+function hashParams(){
+  var o = {}; String(location.hash||'').replace(/^#/,'').split('&').forEach(function(p){ var i = p.indexOf('='); if (i > 0) o[decodeURIComponent(p.slice(0,i))] = decodeURIComponent(p.slice(i+1)); });
+  return o;
+}
+function logVisitOnce(){
+  if (VID || ARCH_VIEW) return;
+  var hp = hashParams(), ua = navigator.userAgent || '';
+  var dev = /iPad|Tablet/i.test(ua) ? 'tablet' : (/Mobi|iPhone|Android/i.test(ua) ? 'mobile' : 'desktop');
+  var src = (hp.s || '').toLowerCase().replace(/[^a-z]/g,'').slice(0,12);
+  api2('logVisit', [{ cid: CID, dev: dev, src: src, page: IS_REMOTE ? 'github' : (IS_GAS ? 'google' : 'demo'), m: hp.m || '' }], function(v){
+    VID = +v || 0; try { sessionStorage.setItem('tc_vid', String(VID)); } catch(e){}
+  });
+}
 function doPing(){
   if (document.hidden) return;
-  api2('ping', [CID], function(n){ ONLINE_N = +n || 0; renderOnline(); });
+  api2('ping', [CID, VID], function(n){ ONLINE_N = +n || 0; renderOnline(); });
 }
 function pingTick(){
   doPing();
@@ -1989,6 +2122,13 @@ var DEMO = (function(){
     getData: copy,
     checkPin: chk,
     saveMatch: function(pin, m){ chk(pin); var o={}; Object.keys(m).forEach(function(k){o[k]=m[k]===true?'Y':String(m[k]==null?'':m[k]);}); o.UpdatedBy='Demo'; o.UpdatedAt=new Date().toISOString().slice(0,16).replace('T',' '); db.matches[m.ID]=o; return copy(); },
+    logVisit: function(info){ db.visits = db.visits || []; var t = Date.now(); db.visits.push({s:t, e:t, v:info.cid, d:info.dev, src:info.src, m:info.m}); return db.visits.length + 1; },
+    getStats: function(){
+      var days = [], d0 = Date.now(); for (var i = 29; i >= 0; i--){ var dt = new Date(d0 - i*864e5); var v = Math.round(6 + 10*Math.abs(Math.sin(i))); days.push({d: dt.toISOString().slice(0,10), v: v, u: Math.round(v*0.6), peak: Math.round(v/3)}); }
+      var hours = []; for (var h = 0; h < 24; h++) hours.push(h >= 17 && h <= 23 ? 8 + (h%5)*3 : (h > 9 && h < 17 ? 2 : 0));
+      return { today:{visits:14,unique:9,avgSec:412,totalSec:5768}, d7:{visits:96,unique:31,avgSec:385,totalSec:36960}, d30:{visits:312,unique:58,avgSec:350,totalSec:109200}, all:{visits:312,unique:58,avgSec:350,totalSec:109200},
+        days: days, hours: hours, dev:{mobile:241, desktop:71}, src:{'άμεσα':170, viber:96, facebook:31, whatsapp:9, qr:6}, matches:{'W1-3':22,'W2-1':15}, online: 3, since: days[0].d };
+    },
     ping: function(cid){ db.on = db.on || {x1:1,x2:1,x3:1,x4:1,x5:1}; db.on[cid]=1; return Object.keys(db.on).length; },
     checkScorer: function(pin){ if (String(pin)==='5555') return {name:'Σκόρερ 1', role:'scorer'}; if (['1111','2222','3333'].indexOf(String(pin))>=0) return {name:'Admin', role:'admin'}; throw new Error('Λάθος PIN'); },
     finishLive: function(pin,id,m){ if (['5555','1111','2222','3333'].indexOf(String(pin))<0) throw new Error('Λάθος PIN'); var o={}; Object.keys(m).forEach(function(k){o[k]=String(m[k]==null?'':m[k]);}); o.UpdatedBy='Σκόρερ (live)'; db.matches[id]=o; db.live=db.live||{}; delete db.live[id]; return copy(); },
