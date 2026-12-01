@@ -393,7 +393,7 @@ var DEFAULTS = {
   Champion:'Πρωταθλητής', Innings:'Ιστορίες', InningsShort:'ιστ.', TableWord:'Τραπ.', MatchWord:'Αγ.',
   ByeText:'BYE · αυτόματη πρόκριση',
   AppLink:'',
-  VideoLink:'https://www.youtube.com/@3CushionChania/live', VideoBtn:'🎥 Live video', VideoLiveBtn:'🔴 LIVE τώρα — Δείτε!', ShowVideoBtn:'1', FlashVideoBtn:'1',
+  VideoLink:'https://www.youtube.com/@3CushionChania/live', VideoBtn:'🎥 Live video', VideoLiveBtn:'🔴 LIVE τώρα — Δείτε!', ShowVideoBtn:'1', FlashVideoBtn:'1', VideoDefaultOn:'1',
   ViberMsg:'🔴 ΖΩΝΤΑΝΑ ΤΩΡΑ — {title}\n{match} · {round}{table}\n🎱 {A} vs {B}\n👉 Live σκορ: {link}\n{video}'
 };
 // [key, label, type?, extra]   type: text (default) | area | color | toggle | number
@@ -407,7 +407,7 @@ var SETTINGS_FORM = [
   ['🔢 Γύροι — Πλαίσιο Νικητών',[['R_W1','Γύρος 1'],['R_W2','Γύρος 2'],['R_W3','Γύρος 3'],['R_W4','Γύρος 4']]],
   ['🔢 Γύροι — Πλαίσιο Ηττημένων',[['R_L1','Γύρος Η1'],['R_L2','Γύρος Η2'],['R_L3','Γύρος Η3'],['R_L4','Γύρος Η4'],['R_L5','Γύρος Η5'],['R_L6','Γύρος Η6']]],
   ['🏆 Τελικοί',[['R_F1','Μεγάλος τελικός'],['R_F2','Τελικός reset']]],
-  ['🎥 Live video',[['VideoLink','Μόνιμο link βίντεο (YouTube live του καναλιού) — κενό = χωρίς κουμπί'],['VideoBtn','Κείμενο κουμπιού'],['VideoLiveBtn','Κείμενο κουμπιού όταν παίζεται αγώνας LIVE'],['FlashVideoBtn','Μεγάλο κουμπί που αναβοσβήνει όταν υπάρχει LIVE αγώνας','toggle'],['ShowVideoBtn','Κουμπί βίντεο στην αρχική οθόνη','toggle']]],
+  ['🎥 Live video',[['VideoLink','Μόνιμο link βίντεο (YouTube live του καναλιού) — κενό = χωρίς κουμπί'],['VideoBtn','Κείμενο κουμπιού'],['VideoLiveBtn','Κείμενο κουμπιού όταν παίζεται αγώνας LIVE'],['FlashVideoBtn','Μεγάλο κουμπί που αναβοσβήνει όταν υπάρχει LIVE αγώνας','toggle'],['VideoDefaultOn','Νέος live αγώνας: ξεκινά «με βίντεο» (ο σκόρερ μπορεί να το αλλάξει)','toggle'],['ShowVideoBtn','Κουμπί βίντεο στην αρχική οθόνη','toggle']]],
   ['📣 Ειδοποίηση Viber',[['AppLink','Link της σελίδας (το /exec link που μοιράζετε στο Viber)'],['ViberMsg','Μήνυμα έναρξης αγώνα — {title} {match} {round} {table} {A} {B} {link} {video}','area']]],
   ['🔴 Live & κουμπιά',[['LiveBanner','Κείμενο live banner'],['OnlineWord','Λέξη για τον μετρητή online'],['ScoreBtn','Κουμπί σκορ'],['AdminBtn','Κουμπί διαχείρισης'],['AdminOnBtn','Κουμπί όταν είστε συνδεδεμένος']]],
   ['🔤 Λέξεις',[['Champion','Πρωταθλητής'],['Innings','Ιστορίες'],['InningsShort','Ιστορίες (σύντομο)'],['TableWord','Τραπέζι (σύντομο)'],['MatchWord','Αγώνας (σύντομο)'],['ByeText','Κείμενο για BYE']]]
@@ -478,7 +478,7 @@ var DATA = null, R = {}, PIN = null, ADMIN = false, TAB = 'bracket', LIVE = null
 var IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
 /* ======== GitHub version only: paste the app's /exec link between the quotes ========
    (inside Google Apps Script this is ignored — the app talks to Google directly) */
-var APP_EXEC = 'https://script.google.com/macros/s/AKfycbzRCisHxcmZhCY998S4unG7rOkWZ7ujR8jX9YqtUZXI1vTdu8wEOjZP-jusp2nhujuf5A/exec';
+var APP_EXEC = 'PASTE_APP_LINK_HERE';
 /* ===================================================================================== */
 var IS_REMOTE = !IS_GAS && /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(APP_EXEC);
 function remoteCall(fn, args, ok, fail){
@@ -636,6 +636,7 @@ function render(){
   var vb = document.getElementById('videoBtn'), fv = fixedVideo();
   if (vb){
     var lids = ARCH_VIEW ? [] : liveIds(), lvUrl = '';
+    lids = lids.filter(function(id){ var S = LIVEMAP[id]; return S && !S.noVideo; });   // only matches that are actually on video
     lids.some(function(id){ var S = LIVEMAP[id]; if (S && S.video){ lvUrl = S.video; return true; } });
     var vUrl = lvUrl || fv, isLiveV = !!(lids.length && vUrl && ON('FlashVideoBtn'));
     if (vUrl && (isLiveV || ON('ShowVideoBtn'))){ vb.href = vUrl; vb.textContent = isLiveV ? T('VideoLiveBtn') : T('VideoBtn'); vb.style.display = ''; }
@@ -1521,7 +1522,7 @@ function setSyncLabel(t){ var e = document.getElementById('sbSync'); if (e) e.te
 /* ---- open / close ---- */
 function startLive(id){
   var o = R[id];
-  var S = { id:id, pA:o.pA, pB:o.pB, sets:[], started:new Date().toISOString(), needStarter:true, hist:[] };
+  var S = { id:id, pA:o.pA, pB:o.pB, sets:[], started:new Date().toISOString(), needStarter:true, hist:[], noVideo: !ON('VideoDefaultOn') };
   SB = { id:id, mode:'score', S:S };
   closeDlg(); openSB();
 }
@@ -1641,6 +1642,8 @@ function renderSB(){
     S.video = u; renderSB(); syncLive(); toast('🎥 Το βίντεο συνδέθηκε — φαίνεται σε όλους');
   };
   if ((b = document.getElementById('vidIn'))) b.onkeydown = function(e){ if (e.key==='Enter') document.getElementById('vidSave').click(); };
+  if ((b = document.getElementById('vidOff'))) b.onclick = function(){ S.noVideo = true; renderSB(); syncLive(); toast('Χωρίς βίντεο — μόνο live σκορ'); };
+  if ((b = document.getElementById('vidOn'))) b.onclick = function(){ S.noVideo = false; renderSB(); syncLive(); toast('🎥 Ο αγώνας μεταδίδεται σε βίντεο'); };
   if ((b = document.getElementById('vidEdit'))) b.onclick = function(){
     uiConfirm('Αφαίρεση του συνδέσμου βίντεο ώστε να βάλετε νέο;', function(){ S.video = ''; renderSB(); syncLive(); }, 'Αφαίρεση');
   };
@@ -1794,7 +1797,7 @@ function viberText(id){
     A: pname(o.pA), B: pname(o.pB), link: T('AppLink') || '', video: ''
   };
   var LS = (SB && SB.id===id && SB.S) ? SB.S : LIVEMAP[id];
-  var vurl = (LS && LS.video) || fixedVideo();
+  var vurl = (LS && LS.noVideo) ? '' : ((LS && LS.video) || fixedVideo());
   if (vurl) vals.video = '🎥 Βίντεο: ' + vurl;
   var tpl = T('ViberMsg'); if (vals.video && tpl.indexOf('{video}') < 0) tpl += '\n{video}';
   var msg = tpl.replace(/\\n/g,'\n').replace(/\{(\w+)\}/g, function(m,k){ return vals.hasOwnProperty(k) ? vals[k] : m; });
@@ -1845,15 +1848,17 @@ function cleanVideoUrl(u){
   return u.slice(0, 400);
 }
 function fixedVideo(){ var u = cleanVideoUrl(T('VideoLink')); return u || ''; }
-function matchVideo(S){ return (S && S.video) || fixedVideo(); }
+function matchVideo(S){ if (S && S.noVideo) return ''; return (S && S.video) || fixedVideo(); }
 function videoBtn(url, small){
   if (!url) return '';
   return '<a class="vidbtn'+(small?' sm':'')+'" href="'+esc(url)+'" target="_blank" rel="noopener" data-vidlink="1">▶ '+(small?'Βίντεο':'Δείτε το βίντεο')+'</a>';
 }
 function videoEditorHtml(S){
-  if (S.video) return '<div class="vrow"><span>🎥 Live video: <b>συνδέθηκε</b></span>'+videoBtn(S.video, true)+'<button class="sbsmall" id="vidEdit">Αλλαγή</button></div>';
+  if (S.noVideo) return '<div class="vrow"><span>🎥 Βίντεο: <b>όχι</b> — μόνο live σκορ</span><button class="sbsmall" id="vidOn">🎥 Υπάρχει βίντεο</button></div>';
+  var off = '<button class="sbsmall" id="vidOff" title="Ο αγώνας δεν μεταδίδεται σε βίντεο">🚫 Χωρίς βίντεο</button>';
+  if (S.video) return '<div class="vrow"><span>🎥 Live video: <b>συνδέθηκε</b></span>'+videoBtn(S.video, true)+'<button class="sbsmall" id="vidEdit">Αλλαγή</button>'+off+'</div>';
   return (fixedVideo() ? '<div class="vrow" style="margin-bottom:-4px"><span>🎥 Χρησιμοποιείται το μόνιμο link βίντεο. Για ξεχωριστό link αγώνα, επικολλήστε το εδώ:</span></div>' : '') +
-    '<div class="vrow"><input id="vidIn" placeholder="🎥 Link live video αγώνα — προαιρετικό" inputmode="url" autocomplete="off"><button class="sbsmall" id="vidSave" style="flex:0 0 auto">OK</button></div>';
+    '<div class="vrow"><input id="vidIn" placeholder="🎥 Link live video αγώνα — προαιρετικό" inputmode="url" autocomplete="off"><button class="sbsmall" id="vidSave" style="flex:0 0 auto">OK</button>'+off+'</div>';
 }
 document.addEventListener('click', function(e){
   var v = e.target.closest && e.target.closest('[data-vidlink]'); if (v) e.stopPropagation();
