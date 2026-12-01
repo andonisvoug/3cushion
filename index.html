@@ -478,7 +478,7 @@ var DATA = null, R = {}, PIN = null, ADMIN = false, TAB = 'bracket', LIVE = null
 var IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
 /* ======== GitHub version only: paste the app's /exec link between the quotes ========
    (inside Google Apps Script this is ignored — the app talks to Google directly) */
-var APP_EXEC = 'PASTE_APP_LINK_HERE';
+var APP_EXEC = 'https://script.google.com/macros/s/AKfycbzRCisHxcmZhCY998S4unG7rOkWZ7ujR8jX9YqtUZXI1vTdu8wEOjZP-jusp2nhujuf5A/exec';
 /* ===================================================================================== */
 var IS_REMOTE = !IS_GAS && /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(APP_EXEC);
 function remoteCall(fn, args, ok, fail){
