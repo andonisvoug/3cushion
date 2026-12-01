@@ -389,11 +389,11 @@ var DEFAULTS = {
   R_W1:'Γύρος 1', R_W2:'Γύρος 2', R_W3:'Ημιτελικά', R_W4:'Τελικός Νικητών',
   R_L1:'Γύρος Η1', R_L2:'Γύρος Η2', R_L3:'Γύρος Η3', R_L4:'Γύρος Η4', R_L5:'Ημιτελικός Ηττ.', R_L6:'Τελικός Ηττημένων',
   R_F1:'Μεγάλος Τελικός', R_F2:'Τελικός (Reset)',
-  LiveBanner:'ΖΩΝΤΑΝΑ ΤΩΡΑ', ScoreBtn:'🎯 Σκορ', AdminBtn:'🔒 Διαχείριση', AdminOnBtn:'🔓 Διαχειριστής',
+  LiveBanner:'ΖΩΝΤΑΝΑ ΤΩΡΑ', LiveBannerVideo:'Live on YouTube', ScoreBtn:'🎯 Σκορ', AdminBtn:'🔒 Διαχείριση', AdminOnBtn:'🔓 Διαχειριστής',
   Champion:'Πρωταθλητής', Innings:'Ιστορίες', InningsShort:'ιστ.', TableWord:'Τραπ.', MatchWord:'Αγ.',
   ByeText:'BYE · αυτόματη πρόκριση',
   AppLink:'',
-  VideoLink:'https://www.youtube.com/@3CushionChania/live', VideoBtn:'🎥 Live video', VideoLiveBtn:'🔴 LIVE τώρα — Δείτε!', ShowVideoBtn:'1', FlashVideoBtn:'1', VideoDefaultOn:'1',
+  VideoLink:'https://www.youtube.com/@3CushionChania/live', VideoBtn:'🎥 Video', VideoChannel:'', VideoLiveBtn:'🔴 Live Video', ShowVideoBtn:'1', FlashVideoBtn:'1', VideoDefaultOn:'1',
   ViberMsg:'🔴 ΖΩΝΤΑΝΑ ΤΩΡΑ — {title}\n{match} · {round}{table}\n🎱 {A} vs {B}\n👉 Live σκορ: {link}\n{video}'
 };
 // [key, label, type?, extra]   type: text (default) | area | color | toggle | number
@@ -407,9 +407,9 @@ var SETTINGS_FORM = [
   ['🔢 Γύροι — Πλαίσιο Νικητών',[['R_W1','Γύρος 1'],['R_W2','Γύρος 2'],['R_W3','Γύρος 3'],['R_W4','Γύρος 4']]],
   ['🔢 Γύροι — Πλαίσιο Ηττημένων',[['R_L1','Γύρος Η1'],['R_L2','Γύρος Η2'],['R_L3','Γύρος Η3'],['R_L4','Γύρος Η4'],['R_L5','Γύρος Η5'],['R_L6','Γύρος Η6']]],
   ['🏆 Τελικοί',[['R_F1','Μεγάλος τελικός'],['R_F2','Τελικός reset']]],
-  ['🎥 Live video',[['VideoLink','Μόνιμο link βίντεο (YouTube live του καναλιού) — κενό = χωρίς κουμπί'],['VideoBtn','Κείμενο κουμπιού'],['VideoLiveBtn','Κείμενο κουμπιού όταν παίζεται αγώνας LIVE'],['FlashVideoBtn','Μεγάλο κουμπί που αναβοσβήνει όταν υπάρχει LIVE αγώνας','toggle'],['VideoDefaultOn','Νέος live αγώνας: ξεκινά «με βίντεο» (ο σκόρερ μπορεί να το αλλάξει)','toggle'],['ShowVideoBtn','Κουμπί βίντεο στην αρχική οθόνη','toggle']]],
+  ['🎥 Live video',[['VideoLink','Link LIVE βίντεο (π.χ. youtube.com/@κανάλι/live) — κενό = χωρίς κουμπί'],['VideoBtn','Κείμενο κουμπιού όταν ΔΕΝ υπάρχει live (ανοίγει το κανάλι)'],['VideoChannel','Link καναλιού YouTube (όταν δεν υπάρχει live) — κενό = αυτόματα, το link live χωρίς το /live'],['VideoLiveBtn','Κείμενο κουμπιού όταν παίζεται αγώνας LIVE'],['FlashVideoBtn','Μεγάλο κουμπί που αναβοσβήνει όταν υπάρχει LIVE αγώνας','toggle'],['VideoDefaultOn','Νέος live αγώνας: ξεκινά «με βίντεο» (ο σκόρερ μπορεί να το αλλάξει)','toggle'],['ShowVideoBtn','Κουμπί βίντεο στην αρχική οθόνη','toggle']]],
   ['📣 Ειδοποίηση Viber',[['AppLink','Link της σελίδας (το /exec link που μοιράζετε στο Viber)'],['ViberMsg','Μήνυμα έναρξης αγώνα — {title} {match} {round} {table} {A} {B} {link} {video}','area']]],
-  ['🔴 Live & κουμπιά',[['LiveBanner','Κείμενο live banner'],['OnlineWord','Λέξη για τον μετρητή online'],['ScoreBtn','Κουμπί σκορ'],['AdminBtn','Κουμπί διαχείρισης'],['AdminOnBtn','Κουμπί όταν είστε συνδεδεμένος']]],
+  ['🔴 Live & κουμπιά',[['LiveBanner','Κείμενο live banner — αγώνας ΧΩΡΙΣ βίντεο (μόνο live σκορ)'],['LiveBannerVideo','Κείμενο live banner — αγώνας ΜΕ βίντεο'],['OnlineWord','Λέξη για τον μετρητή online'],['ScoreBtn','Κουμπί σκορ'],['AdminBtn','Κουμπί διαχείρισης'],['AdminOnBtn','Κουμπί όταν είστε συνδεδεμένος']]],
   ['🔤 Λέξεις',[['Champion','Πρωταθλητής'],['Innings','Ιστορίες'],['InningsShort','Ιστορίες (σύντομο)'],['TableWord','Τραπέζι (σύντομο)'],['MatchWord','Αγώνας (σύντομο)'],['ByeText','Κείμενο για BYE']]]
 ];
 function ON(k){ return T(k) !== '0'; }
@@ -639,7 +639,9 @@ function render(){
     lids = lids.filter(function(id){ var S = LIVEMAP[id]; return S && !S.noVideo; });   // only matches that are actually on video
     lids.some(function(id){ var S = LIVEMAP[id]; if (S && S.video){ lvUrl = S.video; return true; } });
     var vUrl = lvUrl || fv, isLiveV = !!(lids.length && vUrl && ON('FlashVideoBtn'));
-    if (vUrl && (isLiveV || ON('ShowVideoBtn'))){ vb.href = vUrl; vb.textContent = isLiveV ? T('VideoLiveBtn') : T('VideoBtn'); vb.style.display = ''; }
+    var chUrl = channelVideo();
+    if (isLiveV){ vb.href = vUrl; vb.textContent = T('VideoLiveBtn'); vb.style.display = ''; }
+    else if (chUrl && ON('ShowVideoBtn')){ vb.href = chUrl; vb.textContent = T('VideoBtn'); vb.style.display = ''; }
     else vb.style.display = 'none';
     vb.classList.toggle('vlive', isLiveV);
   }
@@ -1104,6 +1106,7 @@ function openSettings(){
         if (v==='' ) v = ''; else if (isNaN(n) || n<mn || n>mx){ err = el.closest('.sfld').querySelector('label').textContent+': '+mn+'–'+mx; } else v = String(n);
       }
       if ((t==='color' || t==='toggle' || t==='number' || t==='mode') && v.toLowerCase() === String(DEFAULTS[k]).toLowerCase()) v = '';
+      else if (v === String(DEFAULTS[k] == null ? '' : DEFAULTS[k])) v = '';
       obj[k] = v;
     });
     if (err){ document.getElementById('sErr').textContent = err; return; }
@@ -1847,6 +1850,7 @@ function cleanVideoUrl(u){
   if (!/^https:\/\/[^\s<>"']+$/i.test(u)) return null;
   return u.slice(0, 400);
 }
+function channelVideo(){ var c = cleanVideoUrl(T('VideoChannel')); if (c) return c; return fixedVideo().replace(/\/live\/?(\?.*)?$/, ''); }
 function fixedVideo(){ var u = cleanVideoUrl(T('VideoLink')); return u || ''; }
 function matchVideo(S){ if (S && S.noVideo) return ''; return (S && S.video) || fixedVideo(); }
 function videoBtn(url, small){
@@ -1869,7 +1873,7 @@ function liveBannerHtml(){
   var ids = liveIds(); if (!ids.length || ARCH_VIEW) return '';
   return ids.map(function(id){
     var S = LIVEMAP[id], o = R[id], w = setsWon(S), c = S.cur;
-    return '<div class="livebanner" data-live="'+id+'"><span class="livedot"></span><b>'+esc(T('LiveBanner'))+'</b>' +
+    return '<div class="livebanner" data-live="'+id+'"><span class="livedot"></span><b>'+esc(matchVideo(S) ? T('LiveBannerVideo') : T('LiveBanner'))+'</b>' +
       '<span class="lbm">'+esc(shortN(pname(o.pA)))+' <b>'+w[0]+'</b> – <b>'+w[1]+'</b> '+esc(shortN(pname(o.pB)))+'</span>' +
       (c ? '<span class="lbs">Σετ '+c.n+': '+c.a+'–'+c.b+' · '+curInn(c)+' '+esc(T('InningsShort'))+'</span>' : '') +
       (o.rec && o.rec.Table ? '<span class="lbs">'+esc(T('TableWord'))+' '+esc(o.rec.Table)+'</span>' : '') +
