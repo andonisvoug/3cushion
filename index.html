@@ -269,6 +269,9 @@
   .sbmsg{text-align:center;font-size:15px;padding:4px}
   .sbmsg b{color:var(--gold2)}
   #sbSync{font-size:13px;min-width:18px;text-align:center}
+  .hc.cat{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:0 4px}
+  .catt{width:100%;border-collapse:collapse;font-size:13px}.catt th{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding:2px}.catt td{padding:3px 2px}.catt input,.catp select,#catNew{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 4px;font:inherit;color:inherit}.catt input{width:100%;box-sizing:border-box;text-align:center}#catNew{padding:7px 8px}.catt td:first-child input{text-align:left}
+  .catp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-top:6px}.catp select{min-width:90px}
   .hc{display:inline-block;font-size:10.5px;font-weight:700;color:var(--onacc);background:var(--gold);border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:1px}
   .hrs{font-size:11px;color:var(--muted);font-weight:400}
   .stbl tr.hrrow td{padding-top:0;border-bottom:1px solid rgba(var(--fg),.06)}
@@ -522,7 +525,7 @@ var ROUND_NAMES_UNUSED = {
 /* ================================================================
    State, data access (Google Apps Script or demo)
    ================================================================ */
-var DATA = null, R = {}, PIN = null, ADMIN = false, TAB = 'bracket', LIVE = null, ARCH_VIEW = null, ARCHIVE = null, CONTACTS = [];
+var DATA = null, R = {}, PIN = null, ADMIN = false, TAB = 'bracket', LIVE = null, ARCH_VIEW = null, ARCHIVE = null, CONTACTS = [], PCATS = [];
 var IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
 /* ======== GitHub version only: paste the app's /exec link between the quotes ========
    (inside Google Apps Script this is ignored — the app talks to Google directly) */
@@ -566,8 +569,9 @@ function uiAlert(msg){ uiConfirm(msg, null); }
 function alertErr(msg){ uiAlert(msg); }
 function showLoading(on){ document.getElementById('loading').classList.toggle('show', on); }
 
-function load(){ api('getData', [], function(d){ DATA = d; render(); loadContacts(); loadLive(openFromHash); doPing(); logVisitOnce(); }); }
+function load(){ api('getData', [], function(d){ DATA = d; render(); loadContacts(); loadCats(); loadLive(openFromHash); doPing(); logVisitOnce(); }); }
 function loadContacts(){ api('getContacts', [], function(c){ CONTACTS = c || []; if (DATA) render(); }, function(){}); }
+function loadCats(){ api('getCategories', [], function(c){ PCATS = c || []; if (DATA) render(); }, function(){}); }
 
 /* ================================================================
    Resolution: who plays where, who won
@@ -642,7 +646,23 @@ function avg(p, inn){ return inn ? (p/inn).toFixed(3) : '–'; }
 function hcpList(){ return String((DATA && DATA.settings && DATA.settings.HCP) || '').split(',').map(function(x){ return parseInt(x,10); }); }
 function target(seed){ var v = hcpList()[seed-1]; return (v>=1 && v<=15) ? v : 15; }
 function hasHcp(){ if (!DATA) return false; for (var i=1;i<=16;i++){ if (!isByeSeed(i) && target(i) < 15) return true; } return false; }
-function hcBadge(seed){ return (seed && ON('ShowHcpBadge') && !isByeSeed(seed) && target(seed) < 15) ? '<span class="hc" title="Στόχος ανά σετ">'+target(seed)+'</span>' : ''; }
+function hcBadge(seed){ return (seed && !isByeSeed(seed) ? catBadge(pname(seed)) : '') + ((seed && ON('ShowHcpBadge') && !isByeSeed(seed) && target(seed) < 15) ? '<span class="hc" title="Στόχος ανά σετ">'+target(seed)+'</span>' : ''); }
+/* ---- handicap categories ---- */
+var CAT_RACES = [15, 30, 40];
+var CATS_DEFAULT = 'c1:A+:0/0/0|c2:A:4/8/10|c3:B:6/11/15|c4:C:8/15/20|c5:D:9/18/24';
+function parseCats(str){
+  var out = [];
+  String(str||'').split('|').forEach(function(part){
+    var m = /^(c\d{1,3}):([^:]+):(\d+)\/(\d+)\/(\d+)$/.exec(part.trim()); if (!m) return;
+    out.push({ id:m[1], n:m[2], h:[+m[3], +m[4], +m[5]] });
+  });
+  return out;
+}
+function catDefs(){ var c = parseCats(DATA && DATA.settings && DATA.settings.Cats); return c.length ? c : parseCats(CATS_DEFAULT); }
+function catsToStr(list){ return list.map(function(c){ return c.id+':'+c.n+':'+c.h.join('/'); }).join('|'); }
+function catIdOf(name){ if (!name) return ''; var k = normName(name); for (var i=0;i<PCATS.length;i++) if (normName(PCATS[i].name)===k) return PCATS[i].cat; return ''; }
+function catOf(name){ var id = catIdOf(name); if (!id) return null; var d = catDefs(); for (var i=0;i<d.length;i++) if (d[i].id===id) return d[i]; return null; }
+function catBadge(name){ if (!ON('ShowHcpBadge') || isPlaceholderName(name)) return ''; var c = catOf(name); return c ? '<span class="hc cat" title="Κατηγορία">'+esc(c.n)+'</span>' : ''; }
 function matchHR(r, side){ var m=0; for (var s=1;s<=3;s++){ var v=+r['S'+s+'H'+side]||0; if (v>m) m=v; } return m; }
 function matchTotals(r){
   var t = {pa:0,pb:0,inn:0};
@@ -673,8 +693,8 @@ function render(){
     ? '<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📁 <span>Προβολή αρχείου: <b>'+esc(ARCH_VIEW.name)+'</b> ('+esc(ARCH_VIEW.archivedAt)+')</span><button class="btn pri" id="bBack" style="flex:none;padding:7px 12px">← Τρέχον τουρνουά</button></div>'
     : (nt ? '<div class="notice">📢 '+esc(nt)+'</div>' : '');
   if (ARCH_VIEW) document.getElementById('bBack').onclick = backToLive;
-  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
-  if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones;
+  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
+  if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones; document.getElementById('bCats').onclick = openCats;
     document.getElementById('bStats').onclick = openStats;
     document.getElementById('bExport').onclick = openExport; document.getElementById('bImport').onclick = openImport;
     document.getElementById('bNewT').onclick = openNewTournament; }
@@ -902,7 +922,7 @@ function renderPlayers(){
   var rows = st.filter(function(s){ return !isByeSeed(s.seed); }).sort(function(a,b){
     var ga = a.inn? a.pts/a.inn : -1, gb = b.inn? b.pts/b.inn : -1; return gb - ga || a.seed - b.seed;
   }).map(function(s){
-    return '<tr><td>'+s.seed+'</td><td>'+esc(s.name)+'</td><td><span class="st '+s.status[0]+'">'+s.status[1]+'</span></td><td>'+s.w+'-'+s.l+'</td><td>'+s.sw+'-'+s.sl+'</td><td>'+s.pts+'</td><td>'+s.inn+'</td><td class="avg">'+avg(s.pts,s.inn)+'</td><td>'+(s.best?s.best.toFixed(3):'–')+'</td><td>'+(s.hr||'–')+'</td>'+(hasHcp()?'<td>'+target(s.seed)+'</td>':'')+'<td style="white-space:nowrap">'+(phoneFor(s.name)?phoneChip(s.name)+contactLinks(s.name):'')+'</td></tr>';
+    return '<tr><td>'+s.seed+'</td><td>'+esc(s.name)+catBadge(s.name)+'</td><td><span class="st '+s.status[0]+'">'+s.status[1]+'</span></td><td>'+s.w+'-'+s.l+'</td><td>'+s.sw+'-'+s.sl+'</td><td>'+s.pts+'</td><td>'+s.inn+'</td><td class="avg">'+avg(s.pts,s.inn)+'</td><td>'+(s.best?s.best.toFixed(3):'–')+'</td><td>'+(s.hr||'–')+'</td>'+(hasHcp()?'<td>'+target(s.seed)+'</td>':'')+'<td style="white-space:nowrap">'+(phoneFor(s.name)?phoneChip(s.name)+contactLinks(s.name):'')+'</td></tr>';
   }).join('');
   var medal = {'1':'🥇','2':'🥈','3':'🥉'};
   var top = st.filter(function(s){ return s.hr; }).sort(function(a,b){ return b.hr-a.hr; });
@@ -1427,6 +1447,103 @@ function openPhones(){
     Object.keys(map).forEach(function(k){ out.push(map[k]); });
     api('saveContacts',[PIN,out],function(c){ CONTACTS=c||[]; closeDlg(); render(); },function(m){ document.getElementById('phErr').textContent=m; });
   };
+}
+
+/* ---------- Handicap categories (admin) ---------- */
+function openCats(){
+  var defs = catDefs().map(function(c){ return {id:c.id, n:c.n, h:c.h.slice()}; });
+  var seen = {}, names = [];
+  function addName(n){ if (!n || isPlaceholderName(n)) return; var k = normName(n); if (seen[k]) return; seen[k] = 1; names.push(n); }
+  DATA.players.forEach(function(p){ addName(p.name); });
+  PCATS.forEach(function(c){ addName(c.name); });
+  CONTACTS.forEach(function(c){ addName(c.name); });
+  var assign = {}; names.forEach(function(n){ assign[normName(n)] = catIdOf(n); });
+
+  function readDefs(){
+    document.querySelectorAll('#catBody tr').forEach(function(tr, i){
+      var c = defs[i]; if (!c) return;
+      c.n = tr.querySelector('[data-f="n"]').value;
+      [0,1,2].forEach(function(j){ c.h[j] = tr.querySelector('[data-f="h'+j+'"]').value; });
+    });
+  }
+  function readAssign(){ document.querySelectorAll('#catPl select').forEach(function(s){ assign[s.getAttribute('data-k')] = s.value; }); }
+  function draw(){
+    var sorted = names.slice().sort(function(a,b){ return a.localeCompare(b,'el'); });
+    var h = '<h3>🏷️ Κατηγορίες handicap</h3>' +
+      '<div class="meta">Κάθε κατηγορία <b>ξεκινά με αυτούς τους πόντους</b> στην αρχή κάθε σετ ή αγώνα. Οι πιο δυνατοί πάνω, με 0. Οι πόντοι αυτοί δεν θα μετράνε στα στατιστικά (Γ.Μ.Ο., σερί).</div>' +
+      '<table class="catt"><thead><tr><th>Όνομα</th><th>Σετ 15</th><th>Αγώνας 30</th><th>Αγώνας 40</th><th></th></tr></thead><tbody id="catBody">' +
+      defs.map(function(c, i){
+        return '<tr><td><input data-f="n" maxlength="12" value="'+esc(c.n)+'"></td>' +
+          [0,1,2].map(function(j){ return '<td><input data-f="h'+j+'" type="number" inputmode="numeric" min="0" max="'+(CAT_RACES[j]-1)+'" value="'+esc(c.h[j])+'"></td>'; }).join('') +
+          '<td><button class="btn" data-del="'+i+'" title="Διαγραφή" style="padding:4px 8px">🗑</button></td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="btn" id="catAdd" style="flex:none">➕ Νέα κατηγορία</button><button class="btn" id="catDef" style="flex:none">↺ Προτεινόμενα νούμερα</button></div>' +
+      '<h3 style="margin-top:14px">Παίκτες</h3><div class="meta">Η κατηγορία μένει στον παίκτη και στα επόμενα τουρνουά (ταιριάζει με το όνομα).</div>' +
+      '<div class="catp" id="catPl">' + sorted.map(function(n){
+        var k = normName(n), cur = assign[k] || '';
+        return '<span>'+esc(n)+'</span><select data-k="'+esc(k)+'"><option value="">—</option>' +
+          defs.map(function(c){ return '<option value="'+c.id+'"'+(c.id===cur?' selected':'')+'>'+esc(c.n||'?')+'</option>'; }).join('') + '</select>';
+      }).join('') + '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:8px"><input id="catNew" placeholder="Άλλος παίκτης (όνομα)" maxlength="40" style="flex:1"><button class="btn" id="catNewB" style="flex:none">➕</button></div>' +
+      '<div class="err" id="catErr"></div><div class="btns"><button class="btn" onclick="closeDlg()">Άκυρο</button><button class="btn pri" id="catSave">Αποθήκευση</button></div>';
+    openDlg(h);
+    document.querySelectorAll('#dlg [data-del]').forEach(function(b){
+      b.onclick = function(){
+        readDefs(); readAssign();
+        var c = defs[+b.getAttribute('data-del')];
+        var used = Object.keys(assign).filter(function(k){ return assign[k]===c.id; }).length;
+        uiConfirm('Διαγραφή της κατηγορίας «'+(c.n||'?')+'»;'+(used?'\n'+used+' παίκτες θα μείνουν χωρίς κατηγορία.':''), function(){
+          defs.splice(defs.indexOf(c),1);
+          Object.keys(assign).forEach(function(k){ if (assign[k]===c.id) assign[k]=''; });
+          draw();
+        }, 'Διαγραφή', true);
+      };
+    });
+    document.getElementById('catAdd').onclick = function(){
+      readDefs(); readAssign();
+      var max = 0; defs.forEach(function(c){ max = Math.max(max, parseInt(c.id.slice(1),10)); });
+      defs.push({id:'c'+(max+1), n:'', h:['','','']}); draw();
+      var ins = document.querySelectorAll('#catBody [data-f="n"]'); if (ins.length) ins[ins.length-1].focus();
+    };
+    document.getElementById('catDef').onclick = function(){
+      readDefs(); readAssign();
+      parseCats(CATS_DEFAULT).forEach(function(x){ var e = defs.filter(function(c){ return c.id===x.id; })[0]; if (e) e.h = x.h.slice(); });
+      draw(); toast('↺ Μπήκαν τα προτεινόμενα νούμερα — πατήστε Αποθήκευση');
+    };
+    document.getElementById('catNewB').onclick = function(){
+      readDefs(); readAssign();
+      var n = val('catNew'); if (!n) return;
+      if (!seen[normName(n)]){ seen[normName(n)] = 1; names.push(n); assign[normName(n)] = ''; }
+      draw();
+    };
+    document.getElementById('catSave').onclick = function(){
+      readDefs(); readAssign();
+      var err = '', used = {};
+      if (!defs.length) err = 'Χρειάζεται τουλάχιστον μία κατηγορία.';
+      defs.forEach(function(c){
+        if (err) return;
+        c.n = String(c.n).replace(/[:|<>]/g,'').trim();
+        if (!c.n){ err = 'Κάθε κατηγορία χρειάζεται όνομα.'; return; }
+        if (used[c.n.toUpperCase()]){ err = 'Δύο κατηγορίες με το ίδιο όνομα: '+c.n; return; }
+        used[c.n.toUpperCase()] = 1;
+        for (var j=0;j<3;j++){
+          var v = parseInt(c.h[j],10);
+          if (isNaN(v) || v<0 || v>=CAT_RACES[j]){ err = 'Κατηγορία '+c.n+': οι πόντοι για '+CAT_RACES[j]+' πρέπει να είναι 0–'+(CAT_RACES[j]-1)+'.'; return; }
+          c.h[j] = v;
+        }
+      });
+      if (err){ document.getElementById('catErr').textContent = err; return; }
+      var str = catsToStr(defs);
+      var list = names.filter(function(n){ return assign[normName(n)]; }).map(function(n){ return {name:n, cat:assign[normName(n)]}; });
+      var btn = document.getElementById('catSave'); btn.disabled = true;
+      api('saveSettings',[PIN,{Cats: str===CATS_DEFAULT ? '' : str}],function(d){
+        DATA = d;
+        api('saveCategories',[PIN,list],function(c){ PCATS = c || []; closeDlg(); render(); toast('✅ Οι κατηγορίες αποθηκεύτηκαν'); },
+          function(m){ btn.disabled = false; document.getElementById('catErr').textContent = m; });
+      }, function(m){ btn.disabled = false; document.getElementById('catErr').textContent = m; });
+    };
+  }
+  draw();
 }
 
 /* ================================================================
@@ -2140,6 +2257,8 @@ var DEMO = (function(){
     setLive: function(pin,id,json){ if (String(pin)!=='5555') chk(pin); db.live = db.live||{}; var st = JSON.parse(json); st.by='Admin (demo)'; st.upd=Date.now(); db.live[id]=st; return {ok:true, upd:st.upd, by:st.by}; },
     endLive: function(pin,id){ if (String(pin)!=='5555') chk(pin); db.live = db.live||{}; delete db.live[id]; return JSON.parse(JSON.stringify(db.live)); },
     getContacts: function(){ return JSON.parse(JSON.stringify(db.contacts||[{name:'Γ. Παπαδάκης',phone:'6912345678'},{name:'Μ. Χατζηδάκης',phone:'+30 6987654321'}])); },
+    getCategories: function(){ return JSON.parse(JSON.stringify(db.pcats||[])); },
+    saveCategories: function(pin,list){ chk(pin); db.pcats = JSON.parse(JSON.stringify(list)); return JSON.parse(JSON.stringify(db.pcats)); },
     saveContacts: function(pin,list){ chk(pin); db.contacts = JSON.parse(JSON.stringify(list)); return JSON.parse(JSON.stringify(db.contacts)); },
     getArchive: function(){ return JSON.parse(JSON.stringify(db.archive||[])); },
     archiveAndReset: function(pin, o){ chk(pin); db.archive = db.archive||[];
