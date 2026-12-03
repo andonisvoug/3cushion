@@ -57,6 +57,20 @@
   .mid .info{background:var(--panel);border:.2rem solid var(--line);border-radius:1rem;padding:.5rem .6rem;text-align:center;font-size:1.55rem;line-height:1.3;color:var(--muted);overflow:hidden;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
   .mid .info b{color:var(--text)}
   .flag{display:inline-block;margin:0 .2rem;background:var(--gold);color:#111;font-weight:900;border-radius:.5rem;padding:.1rem .7rem;font-size:1.6rem}
+  /* shot clock */
+  .hassc .main{top:14rem;height:29.6rem}
+  .hassc .score{align-items:flex-end;padding-bottom:.6rem}.hassc .score .v{font-size:16rem}
+  .hassc .shc{top:.7rem;font-size:4rem}.hassc .shc.over{font-size:2.6rem;padding:.2rem .8rem}
+  .hassc .score .tag{top:1.2rem}
+  .scbar{position:absolute;left:1.6rem;right:1.6rem;top:12.15rem;height:1.35rem;display:flex;gap:.25rem}
+  .scbar i{flex:1;border-radius:.3rem;background:rgba(255,255,255,.08)}
+  .scbar.grn i.on{background:#2fb377}.scbar.yel i.on{background:#e5b53c}.scbar.red i.on{background:#e0483e}
+  .scbar.over i{background:#e0483e;animation:bl .5s infinite}
+  .shc{position:absolute;right:1.4rem;top:1rem;font-size:5.2rem;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#2fb377}
+  .shc.yel{color:#e5b53c}.shc.red{color:#e0483e}.shc.over{color:#fff;background:#e0483e;border-radius:.8rem;padding:.3rem .9rem;font-size:3rem;animation:bl .5s infinite}
+  .shc.pau{opacity:.45}
+  .ext{position:absolute;left:1.2rem;bottom:1rem;font-size:1.4rem;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:.4rem}
+  .ext i{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--gold)}
   /* inning strip */
   .strip{position:absolute;left:1.6rem;right:1.6rem;top:44.8rem;height:10.2rem;background:var(--panel);border:.2rem solid var(--line);border-radius:1rem;padding:.6rem 1rem;display:grid;grid-template-columns:auto 1fr;column-gap:1rem;align-items:center}
   .strip .lb{font-size:1.5rem;font-weight:800;color:var(--muted);white-space:nowrap;max-width:16rem;overflow:hidden;text-overflow:ellipsis}
@@ -149,7 +163,9 @@
     }
     function side(s){
       var a = s==='A', b = a ? ba : bb, act = a ? aA : aB, h = (a ? tv.ha : tv.hb) || [0,0];
-      return '<div class="side"><div class="score '+(b||'w')+(act?' act':'')+'">'+(act?'<span class="tag">▶ ΠΑΙΖΕΙ</span>':'')+'<span class="v num">'+(a?o.pa:o.pb)+'</span><span class="of">/'+(a?o.ta:o.tb)+'</span></div>' +
+      var ex = o.sc ? (a ? o.sc.ea : o.sc.eb) : 0, exh = '';
+      if (o.sc){ exh = '<span class="ext">EXT '; for (var e=0;e<ex;e++) exh += '<i></i>'; exh += (ex ? '' : '–')+'</span>'; }
+      return '<div class="side"><div class="score '+(b||'w')+(act?' act':'')+'">'+(act?'<span class="tag">▶ ΠΑΙΖΕΙ</span>':'')+(act && o.sc ? '<span class="shc" id="shc"></span>' : '')+exh+'<span class="v num">'+(a?o.pa:o.pb)+'</span><span class="of">/'+(a?o.ta:o.tb)+'</span></div>' +
         '<div class="stats"><div class="box"><span class="k">HR1</span><span class="v num">'+(h[0]||0)+'</span></div><div class="box"><span class="k">HR2</span><span class="v num">'+(h[1]||0)+'</span></div>' +
         '<div class="box"><span class="k">Μ.Ο.</span><span class="v num">'+esc(a?tv.ga:tv.gb||'0.000')+'</span></div></div></div>';
     }
@@ -167,13 +183,15 @@
     stage.innerHTML =
       '<div class="hdr"><img src="'+LOGO+'" alt=""><span class="t">'+esc(o.title||'3-Cushion Chania')+'</span><span class="m">'+(o.no?'Αγ. '+esc(o.no):'')+(o.rd?' · '+esc(o.rd):'')+(o.table?' · Τραπ. '+esc(o.table):'')+'</span><span class="sp"></span>' +
         (multi ? '<span class="rot">'+multi+'</span>' : '') + '<span class="live"><i></i>LIVE</span><span class="clk" id="nowclk">'+now()+'</span></div>' +
-      '<div class="names">'+nameBar('A')+nameBar('B')+'</div>' +
+      '<div class="names">'+nameBar('A')+nameBar('B')+'</div>' + (o.sc ? '<div class="scbar" id="scbar">'+new Array(31).join('<i></i>')+'</div>' : '') +
       '<div class="main">'+side('A')+'<div class="mid"><div class="box inn"><span class="k">ΣΤΕΚΙΕΣ</span><span class="v num">'+(o.inn||tv.ls||0)+'</span>'+(o.lim ? '<span class="lim">/'+o.lim+'</span>' : '')+'</div>' +
         '<div class="box"><span class="k">ΣΕΡΙ</span><span class="v num">'+(o.run||0)+'</span></div>'+info+'</div>'+side('B')+'</div>' + strip;
+    stage.className = o.sc ? 'hassc' : '';
     tick();
   }
   function short(n){ var p = String(n||'').trim().split(/\s+/); if (p.length<2) return n||''; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }
   function drawWinner(o){
+    stage.className = '';
     var tv = o.tv || {}, aWon = o.sa > o.sb, W = aWon ? 'A' : 'B';
     var line;
     if (o.fr) line = 'νίκησε με <b>'+(aWon ? o.pa+'–'+o.pb : o.pb+'–'+o.pa)+'</b> σε <b>'+(tv.ti||tv.ls||'')+'</b> στεκιές';
@@ -184,6 +202,7 @@
       '<div class="st" style="margin-top:2.4rem;font-size:2rem">'+esc(o.title||'3-Cushion Chania')+(o.no?' · Αγ. '+esc(o.no):'')+(o.rd?' · '+esc(o.rd):'')+'</div></div>';
   }
   function drawIdle(){
+    stage.className = '';
     stage.innerHTML = '<div class="full idle"><img class="logo" src="'+LOGO+'" alt=""><div class="t">3-Cushion Chania</div>' +
       '<div class="s">Κανένας αγώνας σε εξέλιξη αυτή τη στιγμή</div><div class="clk num" id="nowclk">'+now()+'</div>' +
       '<div class="qr"><div><b>Πρόγραμμα & αποτελέσματα</b><br>tinyurl.com/3cushionschania</div><img src="'+QR+'" alt=""></div></div>';
@@ -196,6 +215,25 @@
     e = document.getElementById('tmclk'); if (e) e.textContent = fmt(TK.mel + (TK.done ? 0 : (Date.now()-TK.at)/1000));
   }
   setInterval(tick, 1000);
+  /* shot clock: counts down locally between updates; beeps once the screen was clicked (browsers block sound before that) */
+  var AU = null, FIRED = {};
+  function unlockAudio(){ try { if (!AU){ var AC = window.AudioContext || window.webkitAudioContext; if (AC) AU = new AC(); } if (AU && AU.state==='suspended') AU.resume(); } catch(e){} }
+  addEventListener('click', unlockAudio); addEventListener('keydown', unlockAudio);
+  function beep(f, ms, v){ if (!AU || q.sound==='0') return; try { var o = AU.createOscillator(), g = AU.createGain(), t = AU.currentTime; o.type='square'; o.frequency.value=f; g.gain.setValueAtTime(v||0.2,t); g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000); o.connect(g); g.connect(AU.destination); o.start(t); o.stop(t+ms/1000+0.02); } catch(e){} }
+  function scTick(){
+    var bar = document.getElementById('scbar'), num = document.getElementById('shc');
+    if (!TK || !TK.sc || (!bar && !num)) return;
+    var k = TK.sc, r = k.r - (k.run ? (Date.now()-TK.at)/1000 : 0), sec = Math.ceil(Math.max(0, r));
+    var cls = r <= 0 ? 'over' : (r <= 5 ? 'red' : (r <= k.len*0.5 ? 'yel' : 'grn'));
+    if (bar){ bar.className = 'scbar '+cls; var lit = Math.ceil(Math.max(0, Math.min(1, r/k.len)) * 30), cs = bar.children; for (var i=0;i<cs.length;i++) cs[i].className = i < lit ? 'on' : ''; }
+    if (num){ num.className = 'shc '+cls+(k.run?'':' pau'); num.textContent = r <= 0 ? 'ΧΡΟΝΟΣ' : sec; }
+    if (!k.run) return;
+    var key = k.n+':'+(r<=0?0:sec);
+    if (FIRED[key]) return;
+    if (r <= 0){ FIRED[key] = 1; beep(520, 900, 0.25); }
+    else if (sec <= 5){ FIRED[key] = 1; beep(1100, 120, 0.18); }
+  }
+  setInterval(scTick, 200);
 
   /* ---- choose which live match to show ---- */
   function pick(list){
@@ -214,7 +252,8 @@
     var p = pick(d && d.live), o = p.o;
     if (o){
       var lag = (d.now && o.upd) ? Math.max(0, (d.now - o.upd)/1000) : 0;
-      TK = { sel: o.run1 ? (o.sel||0) + lag : (o.sel||0), mel: (o.mel||0) + (o.done ? 0 : lag), run: !!o.run1 && !o.done, done: !!o.done, at: Date.now() };
+      TK = { sel: o.run1 ? (o.sel||0) + lag : (o.sel||0), mel: (o.mel||0) + (o.done ? 0 : lag), run: !!o.run1 && !o.done, done: !!o.done, at: Date.now(),
+        sc: o.sc ? { r: o.sc.r - (o.sc.run ? lag : 0), run: !!o.sc.run, len: o.sc.len || 40, n: o.sc.n } : null };
       if (o.done){ LAST_DONE = o; LAST_DONE_AT = Date.now(); }
     } else TK = null;
     var show = o ? (o.done ? 'W' : 'L') : (LAST_DONE && Date.now() - LAST_DONE_AT < WIN_HOLD ? 'W' : 'I');
@@ -263,6 +302,7 @@
       pa:20+(t%3), pb:21, ta:40, tb:40, sa:0, sb:0, set:1, inn:15, lim:0, act:'A', run:t%3, fin:false, done:false, fr:true, tbk:false,
       prev:[], ba:'w', bb:'y', hca:0, hcb:4, sel:2400+t*2.5, mel:2400+t*2.5, run1:true, upd:Date.now(),
       tv:{ ga:'1.333', gb:'1.214', ha:[5,4], hb:[6,3], la:la, lb:lb, ti:15, ls:0 } };
+    if (q.demo==='shot' || q.demo==='sets'){ var el = (Date.now()/1000) % 45; o.sc = { r: 40 - el, run: true, len: 40, ea: 1, eb: 2, n: Math.floor(Date.now()/45000) }; }
     if (q.demo==='sets'){ o.fr = false; o.ta = o.tb = 15; o.pa = 9+(t%3); o.pb = 12; o.sa = 1; o.sb = 0; o.set = 2; o.prev = ['15–11']; o.lim = 35; o.hcb = 0; o.fin = t>5; }
     if (q.demo==='win'){ o.done = true; o.act = ''; o.run = 0; o.pa = 40; o.pb = 33; o.sa = 1; o.sb = 0; o.set = 0; o.inn = 0; o.win = o.a; o.mel = 5025; o.tv.ti = 52; }
     return { now:Date.now(), live:[o] };
