@@ -400,6 +400,7 @@
     <div class="hbtns">
     <span class="onl" id="onlineCnt" style="display:none" title="Άτομα με τη σελίδα ανοιχτή τώρα (τελευταία 30 δευτ.)"></span>
     <a class="adminBtn vidhdr" id="videoBtn" target="_blank" rel="noopener" style="display:none;text-decoration:none"></a>
+    <a class="adminBtn" id="tvBtn" href="https://andonisvoug.github.io/3cushion/tv.html" target="_blank" rel="noopener" title="Πίνακας σκορ σε TV / μεγάλη οθόνη" style="text-decoration:none">📺 TV</a>
     <button class="adminBtn" id="shareBtn" title="Κοινοποίηση">📤</button>
     <button class="adminBtn" id="scoreBtn" style="color:var(--err);border-color:rgba(229,72,77,.5)">🎯 Σκορ</button>
     <button class="adminBtn" id="adminBtn">🔒 Διαχείριση</button>
@@ -467,7 +468,7 @@ var DEFAULTS = {
   Subtitle:'Διπλού αποκλεισμού · 2 νικηφόρα σετ · 15 καραμπόλες ανά σετ · όριο 35 ιστορίες',
   Notice:'', LogoURL:'', Footer:'Πατήστε σε έναν αγώνα για λεπτομέρειες',
   ColAccent:'#e2bd62', ColBg:'#0b1d2b', ColCard:'#143246', ColWin:'#2fb377', ColLive:'#e5484d', ColMode:'dark',
-  ShowScoreBtn:'1', ShowOnline:'1', OnlineWord:'online', ShowPhones:'1', ShowArchive:'1', ShowHcpBadge:'1', ShowRecords:'1', LiveRefresh:'8',
+  ShowScoreBtn:'1', ShowTvBtn:'1', ShowOnline:'1', OnlineWord:'online', ShowPhones:'1', ShowArchive:'1', ShowHcpBadge:'1', ShowRecords:'1', LiveRefresh:'8',
   InningsLimit:'35', MatchFmt:'s15', HcOn:'0', LastShot:'1', BreakBall:'w', ShotClock:'0', ShotExt:'2', ShotSound:'1',
   TabBracket:'Πλαίσιο', TabSchedule:'Πρόγραμμα', TabResults:'Αποτελέσματα', TabPlayers:'Παίκτες & Μ.Ο.', TabArchive:'🏆 Αρχείο',
   SecW:'Πλαίσιο Νικητών', SecL:'Πλαίσιο Ηττημένων', SecF:'Μεγάλος Τελικός',
@@ -488,7 +489,7 @@ var DEFAULTS = {
 var SETTINGS_FORM = [
   ['📝 Κεφαλίδα & ανακοίνωση',[['Title','Τίτλος'],['Subtitle','Υπότιτλος'],['Notice','Ανακοίνωση (εμφανίζεται πάνω-πάνω · κενό = καμία)','area'],['LogoURL','Λογότυπο: σύνδεσμος εικόνας (κενό = το προεπιλεγμένο)'],['Footer','Υποσέλιδο']]],
   ['🎨 Χρώματα',[['Palette','Έτοιμες παλέτες — πατήστε μία (προεπισκόπηση αμέσως, μετά «Αποθήκευση»)','palette'],['ColMode','Στυλ','mode'],['ColAccent','Χρώμα τονισμού (χρυσό)','color'],['ColBg','Φόντο σελίδας','color'],['ColCard','Φόντο καρτών','color'],['ColWin','Χρώμα νικητή','color'],['ColLive','Χρώμα LIVE','color']]],
-  ['⚙️ Εμφάνιση & λειτουργίες',[['ShowScoreBtn','Κουμπί «Σκορ» στην αρχική οθόνη','toggle'],['ShowOnline','Μετρητής «online τώρα»','toggle'],['ShowPhones','Τηλέφωνα παικτών ορατά','toggle'],['ShowArchive','Καρτέλα «Αρχείο»','toggle'],['ShowHcpBadge','Σήμα handicap δίπλα στα ονόματα','toggle'],['ShowRecords','Ρεκόρ σερί (🔥)','toggle'],['LiveRefresh','Ανανέωση live & online κάθε (δευτερόλεπτα, 5–60)','number',[5,60]]]],
+  ['⚙️ Εμφάνιση & λειτουργίες',[['ShowScoreBtn','Κουμπί «Σκορ» στην αρχική οθόνη','toggle'],['ShowTvBtn','Κουμπί «📺 TV» για όλους (πίνακας σκορ σε μεγάλη οθόνη)','toggle'],['ShowOnline','Μετρητής «online τώρα»','toggle'],['ShowPhones','Τηλέφωνα παικτών ορατά','toggle'],['ShowArchive','Καρτέλα «Αρχείο»','toggle'],['ShowHcpBadge','Σήμα handicap δίπλα στα ονόματα','toggle'],['ShowRecords','Ρεκόρ σερί (🔥)','toggle'],['LiveRefresh','Ανανέωση live & online κάθε (δευτερόλεπτα, 5–60)','number',[5,60]]]],
   ['🎱 Κανόνες αγώνα',[['MatchFmt','Μορφή αγώνα','select',[['s15','3 σετ των 15 (2 νικηφόρα)'],['m30','Ένας αγώνας στους 30'],['m40','Ένας αγώνας στους 40']]],['BreakBall','Μπάλα αυτού που σπάει','select',[['w','⚪ Λευκή (ο αντίπαλος κίτρινη)'],['y','🟡 Κίτρινη (ο αντίπαλος λευκή)']]],['HcOn','Handicap με κατηγορίες (αβάντζο πόντων — βλ. 🏷️ Κατηγορίες)','toggle'],['LastShot','Σετ των 15: όταν φτάσει πρώτος αυτός που έσπασε, ο αντίπαλος παίζει την τελευταία του στεκιά','toggle'],['InningsLimit','Όριο στεκιών στα σετ των 15 (0 = χωρίς όριο · οι αγώνες στους 30/40 δεν έχουν όριο)','number',[0,200]],['ShotClock','⏱ Χρόνος βολής (shot clock)','select',[['0','Όχι'],['30','30 δευτ.'],['40','40 δευτ.'],['50','50 δευτ.'],['60','60 δευτ.']]],['ShotExt','⏱ Παρατάσεις χρόνου (time-out) ανά παίκτη ανά αγώνα','select',[['0','Καμία'],['1','1'],['2','2'],['3','3']]],['ShotSound','⏱ Ήχος στον σκόρερ (μπιπ στα 10″ και 5″–0)','toggle']]],
   ['🗂️ Καρτέλες',[['TabBracket','Καρτέλα 1'],['TabSchedule','Καρτέλα 2'],['TabResults','Καρτέλα 3'],['TabPlayers','Καρτέλα 4'],['TabArchive','Καρτέλα 5']]],
   ['🏷️ Τίτλοι ενοτήτων',[['SecW','Πλαίσιο νικητών'],['SecL','Πλαίσιο ηττημένων'],['SecF','Τελικός'],['PlayingNow','Παίζονται τώρα'],['Upcoming','Επόμενοι αγώνες'],['Standings','Τελική κατάταξη'],['StatsTitle','Στατιστικά'],['ArchiveList','Προηγούμενα τουρνουά'],['AllTime','Συνολικά στατιστικά'],['RecordT','Ρεκόρ τουρνουά'],['HlAvg','Highlight: καλύτερος Γ.Μ.Ο.'],['HlMatch','Highlight: καλύτερος αγώνας'],['HlSet','Highlight: ταχύτερο σετ'],['HlComeback','Highlight: ανατροπές'],['HlUnbeaten','Highlight: αήττητοι'],['RecordAll','Ρεκόρ όλων των τουρνουά']]],
@@ -790,7 +791,7 @@ function render(){
     ? '<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📁 <span>Προβολή αρχείου: <b>'+esc(ARCH_VIEW.name)+'</b> ('+esc(ARCH_VIEW.archivedAt)+')</span><button class="btn pri" id="bBack" style="flex:none;padding:7px 12px">← Τρέχον τουρνουά</button></div>'
     : (nt ? '<div class="notice">📢 '+esc(nt)+'</div>' : '');
   if (ARCH_VIEW) document.getElementById('bBack').onclick = backToLive;
-  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><a class="btn" id="bTV" href="https://andonisvoug.github.io/3cushion/tv.html" target="_blank" rel="noopener" style="text-decoration:none">📺 Οθόνη TV</a><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
+  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
   if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones; document.getElementById('bCats').onclick = openCats;
     document.getElementById('bStats').onclick = openStats;
     document.getElementById('bExport').onclick = openExport; document.getElementById('bImport').onclick = openImport;
@@ -813,6 +814,7 @@ function render(){
   }
   var sbn = document.getElementById('scoreBtn');
   if (sbn){ sbn.textContent = T('ScoreBtn') + (SPIN ? ' ✓' : ''); sbn.style.display = (ON('ShowScoreBtn') || SPIN || ADMIN) ? '' : 'none'; }
+  var tvb = document.getElementById('tvBtn'); if (tvb) tvb.style.display = (ON('ShowTvBtn') || ADMIN) ? '' : 'none';
   ab.classList.toggle('on', ADMIN);
   var ch = champion();
   document.getElementById('liveBanners').innerHTML = liveBannerHtml(); bindLiveBanners();
@@ -1088,7 +1090,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v2.8';
+var APP_VER = 'v2.9';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -2012,7 +2014,7 @@ function renderSB(){
   var body = wcard + '<div class="sbgrid">'+panel('A')+panel('B')+'</div>' + strip + (hist ? '<div class="sbhist">'+hist+'</div>' : '');
   if (scoring && !S.done) body = (!S.notified ? viberShareHtml(SB.id, true) : '') + body + videoEditorHtml(S);
   if (!scoring && matchVideo(S)) body = '<div style="margin:2px 0 10px">'+videoBtn(matchVideo(S))+'</div>' + body;
-  if (!scoring) body = body + '<button class="sbbig shlive" data-share="'+SB.id+'">📤 Κοινοποίηση αγώνα</button>';
+  if (!scoring) body = body + '<button class="sbbig shlive" data-share="'+SB.id+'">📤 Κοινοποίηση αγώνα</button>' + (ON('ShowTvBtn') ? '<a class="sbbig shlive" href="https://andonisvoug.github.io/3cushion/tv.html?id='+encodeURIComponent(SB.id)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📺 Άνοιγμα σε TV / μεγάλη οθόνη</a>' : '');
 
   var ctl = '';
   if (scoring){
