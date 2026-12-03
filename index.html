@@ -257,6 +257,17 @@
   .lsd{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
   .lsd summary{cursor:pointer;font-weight:700;font-size:13.5px}.lsd summary span{color:var(--muted);font-weight:500;font-size:12px}
   .lsd .lgw{margin:8px 0}.lsheet td.lhl{color:var(--gold);font-weight:800}
+  .shot{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .shbar{flex:1;height:26px;border-radius:8px;background:rgba(var(--fg),.08);overflow:hidden;position:relative}
+  .shbar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:8px;transition:width .2s linear,background .3s}
+  .shot.grn .shbar i{background:#2fb377}.shot.yel .shbar i{background:#e5b53c}.shot.red .shbar i{background:#e0483e}
+  .shot b{min-width:52px;text-align:center;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+  .shot.red b{color:#e0483e}.shot.over b{color:#fff;background:#e0483e;border-radius:8px;font-size:14px;padding:4px 6px;animation:shfl .5s infinite alternate}
+  .shot.over .shbar{background:rgba(224,72,62,.35)}
+  .shot.pau .shbar i{opacity:.45}.shot.pau b{opacity:.6}
+  @keyframes shfl{to{opacity:.35}}
+  .sbctl .shb,.shb{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:0 9px;font:inherit;font-size:14px;font-weight:700;min-width:44px;min-height:0;height:32px;flex:none;white-space:nowrap}
+  .shb small{display:inline-block;background:var(--gold);color:var(--onacc);border-radius:9px;padding:0 5px;font-size:11px;margin-left:2px}
   .sbhist{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
   .sbhist b{color:var(--text)}
   .sbctl{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:8px}
@@ -285,7 +296,9 @@
     .sbmain .sbbig{min-height:clamp(76px,15vh,120px)}
     .sbbig.plus{font-size:30px}
   }
-  @media (max-height:640px){ .sbst{display:none} .sbpts{font-size:44px} .sbclock{display:none} .lg thead{display:none} .lgw{margin-top:4px} }
+  @media (max-height:800px){ .shot{margin:0 0 5px}.shbar{height:22px}.shot b{font-size:21px}.sbctl .shb{height:30px;padding:0 8px}
+    .sbwrap.hs .lg thead{display:none} .sbwrap.hs .lgw{margin-top:4px} .sbwrap.hs .sbmain .sbbig{min-height:clamp(68px,12vh,120px)} .sbwrap.hs .vrow{margin-top:4px} }
+  @media (max-height:640px){ .sbwrap.hs .sbmain .sbbig{min-height:58px} .shbar{height:18px} .shot b{font-size:18px;min-width:44px} .sbst{display:none} .sbpts{font-size:44px} .sbclock{display:none} .lg thead{display:none} .lgw{margin-top:4px} }
   @media (max-height:600px){ .sbwrap .lgw{display:none} }
   .sbbig.ok{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--onacc);border:0}
   .sbbig.sug{border-color:var(--gold)}
@@ -455,7 +468,7 @@ var DEFAULTS = {
   Notice:'', LogoURL:'', Footer:'Πατήστε σε έναν αγώνα για λεπτομέρειες',
   ColAccent:'#e2bd62', ColBg:'#0b1d2b', ColCard:'#143246', ColWin:'#2fb377', ColLive:'#e5484d', ColMode:'dark',
   ShowScoreBtn:'1', ShowOnline:'1', OnlineWord:'online', ShowPhones:'1', ShowArchive:'1', ShowHcpBadge:'1', ShowRecords:'1', LiveRefresh:'8',
-  InningsLimit:'35', MatchFmt:'s15', HcOn:'0', LastShot:'1', BreakBall:'w',
+  InningsLimit:'35', MatchFmt:'s15', HcOn:'0', LastShot:'1', BreakBall:'w', ShotClock:'0', ShotExt:'2', ShotSound:'1',
   TabBracket:'Πλαίσιο', TabSchedule:'Πρόγραμμα', TabResults:'Αποτελέσματα', TabPlayers:'Παίκτες & Μ.Ο.', TabArchive:'🏆 Αρχείο',
   SecW:'Πλαίσιο Νικητών', SecL:'Πλαίσιο Ηττημένων', SecF:'Μεγάλος Τελικός',
   Upcoming:'Επόμενοι αγώνες', PlayingNow:'🔴 Παίζονται τώρα', Standings:'Τελική κατάταξη', StatsTitle:'Στατιστικά',
@@ -476,7 +489,7 @@ var SETTINGS_FORM = [
   ['📝 Κεφαλίδα & ανακοίνωση',[['Title','Τίτλος'],['Subtitle','Υπότιτλος'],['Notice','Ανακοίνωση (εμφανίζεται πάνω-πάνω · κενό = καμία)','area'],['LogoURL','Λογότυπο: σύνδεσμος εικόνας (κενό = το προεπιλεγμένο)'],['Footer','Υποσέλιδο']]],
   ['🎨 Χρώματα',[['Palette','Έτοιμες παλέτες — πατήστε μία (προεπισκόπηση αμέσως, μετά «Αποθήκευση»)','palette'],['ColMode','Στυλ','mode'],['ColAccent','Χρώμα τονισμού (χρυσό)','color'],['ColBg','Φόντο σελίδας','color'],['ColCard','Φόντο καρτών','color'],['ColWin','Χρώμα νικητή','color'],['ColLive','Χρώμα LIVE','color']]],
   ['⚙️ Εμφάνιση & λειτουργίες',[['ShowScoreBtn','Κουμπί «Σκορ» στην αρχική οθόνη','toggle'],['ShowOnline','Μετρητής «online τώρα»','toggle'],['ShowPhones','Τηλέφωνα παικτών ορατά','toggle'],['ShowArchive','Καρτέλα «Αρχείο»','toggle'],['ShowHcpBadge','Σήμα handicap δίπλα στα ονόματα','toggle'],['ShowRecords','Ρεκόρ σερί (🔥)','toggle'],['LiveRefresh','Ανανέωση live & online κάθε (δευτερόλεπτα, 5–60)','number',[5,60]]]],
-  ['🎱 Κανόνες αγώνα',[['MatchFmt','Μορφή αγώνα','select',[['s15','3 σετ των 15 (2 νικηφόρα)'],['m30','Ένας αγώνας στους 30'],['m40','Ένας αγώνας στους 40']]],['BreakBall','Μπάλα αυτού που σπάει','select',[['w','⚪ Λευκή (ο αντίπαλος κίτρινη)'],['y','🟡 Κίτρινη (ο αντίπαλος λευκή)']]],['HcOn','Handicap με κατηγορίες (αβάντζο πόντων — βλ. 🏷️ Κατηγορίες)','toggle'],['LastShot','Σετ των 15: όταν φτάσει πρώτος αυτός που έσπασε, ο αντίπαλος παίζει την τελευταία του στεκιά','toggle'],['InningsLimit','Όριο στεκιών στα σετ των 15 (0 = χωρίς όριο · οι αγώνες στους 30/40 δεν έχουν όριο)','number',[0,200]]]],
+  ['🎱 Κανόνες αγώνα',[['MatchFmt','Μορφή αγώνα','select',[['s15','3 σετ των 15 (2 νικηφόρα)'],['m30','Ένας αγώνας στους 30'],['m40','Ένας αγώνας στους 40']]],['BreakBall','Μπάλα αυτού που σπάει','select',[['w','⚪ Λευκή (ο αντίπαλος κίτρινη)'],['y','🟡 Κίτρινη (ο αντίπαλος λευκή)']]],['HcOn','Handicap με κατηγορίες (αβάντζο πόντων — βλ. 🏷️ Κατηγορίες)','toggle'],['LastShot','Σετ των 15: όταν φτάσει πρώτος αυτός που έσπασε, ο αντίπαλος παίζει την τελευταία του στεκιά','toggle'],['InningsLimit','Όριο στεκιών στα σετ των 15 (0 = χωρίς όριο · οι αγώνες στους 30/40 δεν έχουν όριο)','number',[0,200]],['ShotClock','⏱ Χρόνος βολής (shot clock)','select',[['0','Όχι'],['30','30 δευτ.'],['40','40 δευτ.'],['50','50 δευτ.'],['60','60 δευτ.']]],['ShotExt','⏱ Παρατάσεις χρόνου (time-out) ανά παίκτη ανά αγώνα','select',[['0','Καμία'],['1','1'],['2','2'],['3','3']]],['ShotSound','⏱ Ήχος στον σκόρερ (μπιπ στα 10″ και 5″–0)','toggle']]],
   ['🗂️ Καρτέλες',[['TabBracket','Καρτέλα 1'],['TabSchedule','Καρτέλα 2'],['TabResults','Καρτέλα 3'],['TabPlayers','Καρτέλα 4'],['TabArchive','Καρτέλα 5']]],
   ['🏷️ Τίτλοι ενοτήτων',[['SecW','Πλαίσιο νικητών'],['SecL','Πλαίσιο ηττημένων'],['SecF','Τελικός'],['PlayingNow','Παίζονται τώρα'],['Upcoming','Επόμενοι αγώνες'],['Standings','Τελική κατάταξη'],['StatsTitle','Στατιστικά'],['ArchiveList','Προηγούμενα τουρνουά'],['AllTime','Συνολικά στατιστικά'],['RecordT','Ρεκόρ τουρνουά'],['HlAvg','Highlight: καλύτερος Γ.Μ.Ο.'],['HlMatch','Highlight: καλύτερος αγώνας'],['HlSet','Highlight: ταχύτερο σετ'],['HlComeback','Highlight: ανατροπές'],['HlUnbeaten','Highlight: αήττητοι'],['RecordAll','Ρεκόρ όλων των τουρνουά']]],
   ['🔢 Γύροι — Πλαίσιο Νικητών',[['R_W1','Γύρος 1'],['R_W2','Γύρος 2'],['R_W3','Γύρος 3'],['R_W4','Γύρος 4']]],
@@ -1075,7 +1088,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v2.7';
+var APP_VER = 'v2.8';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -1708,6 +1721,55 @@ function goalOf(S, c){ return (c && c.goal) || +S.race || 15; }
 function bScore(S, c, side){ return (+c[lc(side)]||0) + hcS(S, side); }
 function limS(S){ return isFrameS(S) ? 0 : LIM(); }
 function lastShotOn(S){ return isFrameS(S) || S.last !== false; }
+/* ---- shot clock: runs on the scorer phone; every +1 / miss / new turn starts a new shot ---- */
+function scOn(S){ return +S.scLen > 0; }
+function scRem(S){ var k = S.sc; if (!k || !k.t0) return null; return k.paused ? k.prem : k.base - (Date.now() - k.t0)/1000; }
+function scReset(S){
+  if (!scOn(S)) return;
+  var k = S.sc = S.sc || { ua:0, ub:0 }, c = S.cur;
+  if (!c || c.tie || c.tbWait || S.done){ k.t0 = 0; return; }
+  k.t0 = Date.now(); k.base = +S.scLen; k.paused = false; k.prem = 0; k.n = (k.n||0) + 1;
+}
+function scPause(S){
+  var k = S.sc; if (!k || !k.t0) return;
+  if (k.paused){ k.t0 = Date.now(); k.base = k.prem; k.paused = false; }
+  else { k.prem = Math.max(0, scRem(S)); k.paused = true; }
+}
+function scExtend(S){
+  var k = S.sc, c = S.cur; if (!k || !k.t0 || !c) return 'off';
+  var u = 'u'+lc(c.active); if ((k[u]||0) >= (+S.scExt||0)) return 'none';
+  if (k.paused) k.prem += +S.scLen; else k.base += +S.scLen;
+  k[u] = (k[u]||0) + 1; return 'ok';
+}
+function scLeft(S, side){ return Math.max(0, (+S.scExt||0) - ((S.sc && S.sc['u'+lc(side)])||0)); }
+var SC_AUDIO = null;
+function scBeep(f, ms, vol){
+  try {
+    if (!SC_AUDIO){ var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; SC_AUDIO = new AC(); }
+    if (SC_AUDIO.state === 'suspended') SC_AUDIO.resume();
+    var o = SC_AUDIO.createOscillator(), g = SC_AUDIO.createGain(), t = SC_AUDIO.currentTime;
+    o.frequency.value = f; o.type = 'square'; g.gain.setValueAtTime(vol||0.15, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms/1000);
+    o.connect(g); g.connect(SC_AUDIO.destination); o.start(t); o.stop(t + ms/1000 + 0.02);
+  } catch(e){}
+}
+var SC_FIRED = {};
+function scTick(){
+  if (!SB || !SB.S || SB.mode!=='score') return;
+  var S = SB.S, bar = document.getElementById('shot'); if (!bar) return;
+  var r = scRem(S); if (r == null) return;
+  var full = Math.max(+S.scLen, (S.sc && S.sc.base) || 0), sec = Math.ceil(Math.max(0, r));
+  var f = Math.max(0, Math.min(1, r / (+S.scLen || 1)));
+  var fill = document.getElementById('shfill'), num = document.getElementById('shnum');
+  if (fill){ fill.style.width = (f*100)+'%'; }
+  bar.className = 'shot ' + (r <= 0 ? 'over' : (r <= 5 ? 'red' : (r <= +S.scLen*0.5 ? 'yel' : 'grn'))) + (S.sc.paused ? ' pau' : '');
+  if (num) num.textContent = r <= 0 ? 'ΧΡΟΝΟΣ' : sec;
+  if (S.sc.paused || !ON('ShotSound')) return;
+  var key = S.sc.n + ':' + (r <= 0 ? 0 : sec);
+  if (SC_FIRED[key]) return;
+  if (r <= 0){ SC_FIRED[key] = 1; scBeep(520, 900, 0.22); try { navigator.vibrate && navigator.vibrate([300,100,300]); } catch(e){} }
+  else if (sec === 10 || sec <= 5){ SC_FIRED[key] = 1; scBeep(sec <= 5 ? 1100 : 880, 120, 0.15); }
+}
+setInterval(scTick, 200);
 function ballOf(S, side){   // 'w' / 'y' / '' — the player who breaks the current (or last) set plays with S.bball
   var br = S.cur ? S.cur.starter : ((S.sets||[]).length ? S.sets[S.sets.length-1].starter : '');
   if (!br) return '';
@@ -1847,6 +1909,7 @@ function ovOf(S){
     fr: isFrameS(S), tbk: !!(c && c.tbk), iw: T('InningsShort'), ba: ballOf(S,'A'), bb: ballOf(S,'B'),
     win: S.done ? pname(setsWon(S)[0] > setsWon(S)[1] ? +S.pA : +S.pB) : '',
     hca: hcS(S,'A'), hcb: hcS(S,'B'), tv: tvStats(S),
+    sc: (scOn(S) && S.sc && S.sc.t0 && c && !c.tie && !c.tbWait) ? { r: Math.round(scRem(S)*10)/10, run: !S.sc.paused, len: +S.scLen, ea: scLeft(S,'A'), eb: scLeft(S,'B'), n: S.sc.n||0 } : null,
     act: on ? c.active : '', run: on ? (c.run||0) : 0, fin: !!(c && c.fin), done: !!S.done,
     prev: isFrameS(S) ? [] : (S.sets||[]).map(function(x){ return (x.a+hcS(S,'A'))+'–'+(x.b+hcS(S,'B')); }),
     sel: (c && c.t0) ? Math.round(liveSetSec(S)) : 0, mel: Math.round(liveMatchSec(S)), run1: !!(c && c.t0) };
@@ -1881,7 +1944,8 @@ function startLive(id){
   var o = R[id];
   var f = FMT();
   var S = { id:id, pA:o.pA, pB:o.pB, sets:[], started:new Date().toISOString(), needStarter:true, hist:[], noVideo: !ON('VideoDefaultOn'),
-    fmt:f, race:raceOfFmt(f), hcA:hcFor(o.pA, f), hcB:hcFor(o.pB, f), last: ON('LastShot'), bball: T('BreakBall')==='y' ? 'y' : 'w' };
+    fmt:f, race:raceOfFmt(f), hcA:hcFor(o.pA, f), hcB:hcFor(o.pB, f), last: ON('LastShot'), bball: T('BreakBall')==='y' ? 'y' : 'w',
+    scLen: [30,40,50,60].indexOf(+T('ShotClock'))>=0 ? +T('ShotClock') : 0, scExt: Math.max(0, Math.min(3, +T('ShotExt')||0)), sc: { t0:0, ua:0, ub:0 } };
   SB = { id:id, mode:'score', S:S };
   closeDlg(); openSB();
 }
@@ -1971,7 +2035,10 @@ function renderSB(){
         '<div class="sbrow"><button class="sbbig" data-tie="A">'+esc(shortN(nA))+'</button><button class="sbbig" data-tie="B">'+esc(shortN(nB))+'</button></div>' +
         '<button class="sbsmall" id="sbUndo">↶ Αναίρεση</button>';
     } else {
-      ctl = '<div class="sbrow sbmain"><button class="sbbig plus" id="sbPlus">+1 <small>'+esc(shortN(c.active==='A'?nA:nB))+'</small></button>' +
+      if (scOn(S) && S.sc && S.sc.t0) ctl = '<div class="shot grn" id="shot"><div class="shbar"><i id="shfill"></i></div><b id="shnum">'+S.scLen+'</b>' +
+        '<button class="shb" id="shPause" title="Παύση">'+(S.sc.paused?'▶':'❚❚')+'</button><button class="shb" id="shExt">+'+S.scLen+'″ <small>'+scLeft(S, c.active)+'</small></button></div>';
+      else ctl = '';
+      ctl += '<div class="sbrow sbmain"><button class="sbbig plus" id="sbPlus">+1 <small>'+esc(shortN(c.active==='A'?nA:nB))+'</small></button>' +
         '<button class="sbbig miss" id="sbMiss">❌<span>Αστοχία</span><small>'+(c.fin?'τέλος '+SW:'αλλαγή παίκτη')+'</small></button><button class="sbbig und" id="sbUndo">↶</button></div>';
     }
     if (S.notified && !S.done) ctl += '<div class="sbrow" style="margin-top:2px"><a class="sbsmall" href="viber://forward?text='+encodeURIComponent(viberText(SB.id))+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">📣 Ξανά Viber</a><a class="sbsmall" href="'+esc(fbShareUrl(SB.id))+'" target="_blank" rel="noopener" data-fbtext="'+esc(viberText(SB.id))+'" style="text-align:center;text-decoration:none">📘 Facebook</a><button class="sbsmall" data-copy="'+esc(viberText(SB.id))+'">📋 Αντιγραφή</button></div>';
@@ -1979,7 +2046,7 @@ function renderSB(){
   } else {
     ctl = '<div class="sbmsg" style="font-size:12px;color:var(--muted)">Ανανεώνεται αυτόματα κάθε λίγα δευτερόλεπτα</div>';
   }
-  el.innerHTML = '<div class="sbwrap">'+head+info+body+'<div class="sbctl">'+ctl+'</div></div>';
+  el.innerHTML = '<div class="sbwrap'+(ctl.indexOf('id="shot"')>=0?' hs':'')+'">'+head+info+body+'<div class="sbctl">'+ctl+'</div></div>';
   var lgw = el.querySelector('.lgw'); if (lgw) lgw.scrollLeft = lgw.scrollWidth;
 
   document.getElementById('sbClose').onclick = function(){
@@ -1988,9 +2055,12 @@ function renderSB(){
     else closeSB();
   };
   if (!scoring) return;
-  function act(fn){ return function(){ fn(); renderSB(); syncLive(); }; }
+  function act(fn){ return function(){ fn(); scReset(S); renderSB(); syncLive(); scTick(); }; }
+  function act2(fn){ return function(){ fn(); renderSB(); syncLive(); scTick(); }; }
   var b;
   if ((b = document.getElementById('sbPlus'))) b.onclick = act(function(){ addPoint(S); });
+  if ((b = document.getElementById('shPause'))) b.onclick = act2(function(){ scPause(S); });
+  if ((b = document.getElementById('shExt'))) b.onclick = act2(function(){ var x = scExtend(S); if (x==='none') toast('Δεν απομένουν παρατάσεις για τον '+shortN(S.cur.active==='A'?nA:nB)); else if (x==='ok') toast('⏱ +'+S.scLen+'″ για τον '+shortN(S.cur.active==='A'?nA:nB)); });
   if ((b = document.getElementById('sbMiss'))) b.onclick = act(function(){ miss(S); });
   if ((b = document.getElementById('sbUndo'))) b.onclick = act(function(){ if (!undo(S)) toast('Δεν υπάρχει κάτι για αναίρεση'); });
   el.querySelectorAll('[data-st]').forEach(function(x){ x.onclick = act(function(){ snap(S); newSet(S, x.getAttribute('data-st')); }); });
