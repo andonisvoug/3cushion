@@ -777,7 +777,7 @@ function render(){
     ? '<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📁 <span>Προβολή αρχείου: <b>'+esc(ARCH_VIEW.name)+'</b> ('+esc(ARCH_VIEW.archivedAt)+')</span><button class="btn pri" id="bBack" style="flex:none;padding:7px 12px">← Τρέχον τουρνουά</button></div>'
     : (nt ? '<div class="notice">📢 '+esc(nt)+'</div>' : '');
   if (ARCH_VIEW) document.getElementById('bBack').onclick = backToLive;
-  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
+  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><a class="btn" id="bTV" href="https://andonisvoug.github.io/3cushion/tv.html" target="_blank" rel="noopener" style="text-decoration:none">📺 Οθόνη TV</a><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
   if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones; document.getElementById('bCats').onclick = openCats;
     document.getElementById('bStats').onclick = openStats;
     document.getElementById('bExport').onclick = openExport; document.getElementById('bImport').onclick = openImport;
@@ -1075,7 +1075,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v2.6';
+var APP_VER = 'v2.7';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -1760,7 +1760,7 @@ function logRuns(S, k){   // all runs of one player in this live match (incl. th
   var c = S.cur; if (c && c['l'+k]){ c['l'+k].forEach(function(v){ out.push(+v||0); }); if (c.active===k.toUpperCase() && c.run) out.push(c.run); }
   return out.sort(function(a,b){ return b-a; });
 }
-function snap(S){ var c = JSON.parse(JSON.stringify(S)); delete c.hist; delete c.by; delete c.upd; S.hist = S.hist || []; S.hist.push(JSON.stringify(c)); if (S.hist.length > 25) S.hist.shift(); }
+function snap(S){ var c = JSON.parse(JSON.stringify(S)); delete c.hist; delete c.by; delete c.upd; delete c.ov; S.hist = S.hist || []; S.hist.push(JSON.stringify(c)); if (S.hist.length > 25) S.hist.shift(); }
 function liveTargets(S){ var g = goalOf(S, S.cur); return { A:g, B:g }; }
 function addPoint(S){
   var c = S.cur; if (!c || c.tie || c.tbWait) return;
@@ -1821,6 +1821,23 @@ function undo(S){
 
 /* ---- sync to server (throttled, last state wins) ---- */
 /* compact, display-ready summary for the video score overlay (overlay.html) */
+function tvStats(S){   // extra numbers for the TV scoreboard page
+  var c = S.cur, o = {};
+  ['a','b'].forEach(function(k){
+    var made = 0, inn = 0, hr = 0;
+    (S.sets||[]).forEach(function(x){ made += x[k]; inn += x.inn; hr = Math.max(hr, x['h'+k]); });
+    if (c){ made += c[k]; inn += curInn(c); hr = Math.max(hr, c['h'+k]); }
+    var runs = logRuns(S, k); hr = Math.max(hr, runs[0]||0);
+    o['g'+k] = inn ? (made/inn).toFixed(3) : '0.000';
+    o['h'+k] = [hr, runs.length > 1 ? runs[1] : 0];
+  });
+  var lx = c || (S.sets||[])[S.sets.length-1];
+  o.la = (lx && lx.la && !lx.nolog) ? lx.la : []; o.lb = (lx && lx.lb && !lx.nolog) ? lx.lb : [];
+  o.st = c ? c.starter : '';
+  var ti = 0; (S.sets||[]).forEach(function(x){ ti += x.inn; }); if (c) ti += curInn(c); o.ti = ti;
+  o.ls = (S.sets||[]).length ? S.sets[S.sets.length-1].inn : 0;
+  return o;
+}
 function ovOf(S){
   var c = S.cur, g = goalOf(S, c), sw = setsWon(S), o = R[S.id], ls = (S.sets||[]).length ? S.sets[S.sets.length-1] : null;
   var on = c && !c.tie && !c.tbWait;
@@ -1829,12 +1846,18 @@ function ovOf(S){
     ta:g, tb:g, sa:sw[0], sb:sw[1], set: c ? c.n : 0, inn: c ? curInn(c) : 0, lim:limS(S),
     fr: isFrameS(S), tbk: !!(c && c.tbk), iw: T('InningsShort'), ba: ballOf(S,'A'), bb: ballOf(S,'B'),
     win: S.done ? pname(setsWon(S)[0] > setsWon(S)[1] ? +S.pA : +S.pB) : '',
+    hca: hcS(S,'A'), hcb: hcS(S,'B'), tv: tvStats(S),
     act: on ? c.active : '', run: on ? (c.run||0) : 0, fin: !!(c && c.fin), done: !!S.done,
     prev: isFrameS(S) ? [] : (S.sets||[]).map(function(x){ return (x.a+hcS(S,'A'))+'–'+(x.b+hcS(S,'B')); }),
     sel: (c && c.t0) ? Math.round(liveSetSec(S)) : 0, mel: Math.round(liveMatchSec(S)), run1: !!(c && c.t0) };
 }
+function liveJson(S){   // what is stored online: the full state, but only as much undo history as fits comfortably
+  var keep = Math.min((S.hist||[]).length, 10), j;
+  do { var c = {}; for (var k in S) if (k !== 'hist') c[k] = S[k]; c.hist = (S.hist||[]).slice(-keep); j = JSON.stringify(c); keep--; } while (j.length > 20000 && keep >= 0);
+  return j;
+}
 function syncLive(){
-  if (SB && SB.mode==='score'){ try { SB.S.ov = ovOf(SB.S); } catch(e){} LIVE_SYNC.last = { id: SB.id, json: JSON.stringify(SB.S) }; }
+  if (SB && SB.mode==='score'){ try { SB.S.ov = ovOf(SB.S); } catch(e){} LIVE_SYNC.last = { id: SB.id, json: liveJson(SB.S) }; }
   if (!LIVE_SYNC.last) return;
   if (LIVE_SYNC.busy){ LIVE_SYNC.pending = true; return; }
   LIVE_SYNC.busy = true; setSyncLabel('⏳');
