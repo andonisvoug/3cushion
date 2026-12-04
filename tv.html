@@ -236,7 +236,7 @@
     var lbl = o.done ? '<b>Τέλος αγώνα</b>' : (o.set ? (fr ? 'Αγώνας στους <b>'+o.ta+'</b>' : 'Σετ <b>'+o.set+'</b> · στους '+o.ta) : (fr ? 'Έναρξη αγώνα' : 'Ανάμεσα στα σετ'));
     var flags = (o.tbk ? '<div class="flag">ΠΑΡΑΤΑΣΗ</div>' : '') + (o.fin ? '<div class="flag">ΤΕΛΕΥΤΑΙΑ ΣΤΕΚΙΑ</div>' : '');
     var prev = (o.prev && o.prev.length) ? o.prev.map(function(p,i){ return 'Σ'+(i+1)+' <b>'+esc(p)+'</b>'; }).join(' · ')+' ' : '';
-    var info = '<div class="info"><div>'+lbl+'</div><div>⏱ <b id="tclk">0:00</b>'+(fr?'':' · αγώνας <b id="tmclk">0:00</b>')+'</div>'+((prev||flags) ? '<div>'+prev+flags+'</div>' : '')+'</div>';
+    var info = '<div class="info"><div>'+lbl+'</div>'+(o.tm ? '<div>⏱ <b id="tclk">0:00</b>'+(fr?'':' · αγώνας <b id="tmclk">0:00</b>')+'</div>' : '')+((prev||flags) ? '<div>'+prev+flags+'</div>' : '')+'</div>';
     // inning strip: the last innings that fit
     var la = tv.la || [], lb = tv.lb || [], oa = aA ? (o.run||0) : null, ob = aB ? (o.run||0) : null;
     var src = embedOf(o.vid); setVideo(src);
@@ -255,7 +255,7 @@
           '<div class="sl"><span>HR1<b>'+(h[0]||0)+'</b></span><span>HR2<b>'+(h[1]||0)+'</b></span><span>Μ.Ο.<b>'+esc(a?tv.ga:tv.gb)+'</b></span></div></div>';
       };
       var mcard = '<div class="mc"><div class="row"><span class="inn">ΣΤΕΚΙΕΣ<b class="num">'+(o.inn||tv.ls||0)+'</b>'+(o.lim?'<small>/'+o.lim+'</small>':'')+'</span><span>ΣΕΡΙ<b class="num">'+(o.run||0)+'</b></span></div>' +
-        '<div>'+lbl+' · ⏱ <b id="tclk">0:00</b>'+(fr?'':' · αγώνας <b id="tmclk">0:00</b>')+'</div>'+((prev||flags) ? '<div>'+prev+flags+'</div>' : '') +
+        '<div>'+lbl+(o.tm ? ' · ⏱ <b id="tclk">0:00</b>'+(fr?'':' · αγώνας <b id="tmclk">0:00</b>') : '')+'</div>'+((prev||flags) ? '<div>'+prev+flags+'</div>' : '') +
         (o.sc ? '<div class="scbar" id="scbar">'+new Array(31).join('<i></i>')+'</div>' : '')+'</div>';
       board.innerHTML = '<div class="hdr"><img src="'+LOGO+'" alt=""><span class="t">'+esc(o.title||'3-Cushion Chania')+'</span><span class="m">'+(o.no?'Αγ. '+esc(o.no):'')+(o.rd?' · '+esc(o.rd):'')+(o.table?' · Τραπ. '+esc(o.table):'')+'</span><span class="sp"></span>' +
         (multi ? '<span class="rot">'+multi+'</span>' : '') + '<span class="live"><i></i>LIVE</span><span class="clk" id="nowclk">'+now()+'</span></div>' +
@@ -283,7 +283,7 @@
     else line = 'νίκησε <b>'+(aWon ? o.sa+'–'+o.sb : o.sb+'–'+o.sa)+'</b> σε σετ' + ((o.prev && o.prev.length) ? '<div class="st">'+o.prev.map(function(p){ var x = String(p).split('–'); return aWon ? p : (x[1]+'–'+x[0]); }).join(' · ')+'</div>' : '');
     var h = W==='A' ? tv.ha : tv.hb;
     board.innerHTML = '<div class="full win"><div class="tr">🏆</div><div class="nm">'+ball(W==='A'?o.ba:o.bb)+esc(o.win || (W==='A'?o.a:o.b))+'</div><div class="ln">'+line+'</div>' +
-      '<div class="st">Μ.Ο. <b>'+esc(W==='A'?tv.ga:tv.gb)+'</b> · Μεγ. σερί <b>'+((h&&h[0])||0)+'</b>'+(o.mel ? ' · ⏱ <b>'+fmt(o.mel)+'</b>' : '')+'</div>' +
+      '<div class="st">Μ.Ο. <b>'+esc(W==='A'?tv.ga:tv.gb)+'</b> · Μεγ. σερί <b>'+((h&&h[0])||0)+'</b>'+(o.mel && o.tm ? ' · ⏱ <b>'+fmt(o.mel)+'</b>' : '')+'</div>' +
       '<div class="st" style="margin-top:2.4rem;font-size:2rem">'+esc(o.title||'3-Cushion Chania')+(o.no?' · Αγ. '+esc(o.no):'')+(o.rd?' · '+esc(o.rd):'')+'</div></div>';
   }
   function drawIdle(){
@@ -385,7 +385,7 @@
     var la = [2,0,1,5,0,1,3,0,1,2,0,1,0,4].concat([1,0,2].slice(0, t%3)), lb = [0,1,3,0,2,0,1,6,0,1,0,2,1,0];
     var o = { id:'W2-1', no:13, rd:'Γύρος 2', title:'3-Cushion Chania', table:'1', a:'ΠΕΤΡΟΥΛΑΚΗΣ Κ.', b:'ΜΑΡΚΟΥΛΑΚΗΣ Ν.',
       pa:20+(t%3), pb:21, ta:40, tb:40, sa:0, sb:0, set:1, inn:15, lim:0, act:'A', run:t%3, fin:false, done:false, fr:true, tbk:false,
-      prev:[], ba:'w', bb:'y', hca:0, hcb:4, vid:(q.demo==='novid' ? '' : 'https://www.youtube.com/@3CushionChania/live'), sel:2400+t*2.5, mel:2400+t*2.5, run1:true, upd:Date.now(),
+      prev:[], ba:'w', bb:'y', hca:0, hcb:4, tm:(q.tm==='1'), vid:(q.demo==='novid' ? '' : 'https://www.youtube.com/@3CushionChania/live'), sel:2400+t*2.5, mel:2400+t*2.5, run1:true, upd:Date.now(),
       tv:{ ga:'1.333', gb:'1.214', ha:[5,4], hb:[6,3], la:la, lb:lb, ti:15, ls:0 } };
     if (q.demo==='shot' || q.demo==='sets'){ var el = (Date.now()/1000) % 45; o.sc = { r: 40 - el, run: true, len: 40, ea: 1, eb: 2, n: Math.floor(Date.now()/45000) }; }
     if (q.demo==='sets'){ o.fr = false; o.ta = o.tb = 15; o.pa = 9+(t%3); o.pb = 12; o.sa = 1; o.sb = 0; o.set = 2; o.prev = ['15–11']; o.lim = 35; o.hcb = 0; o.fin = t>5; }
