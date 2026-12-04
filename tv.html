@@ -97,6 +97,36 @@
   .idle .qr{position:absolute;right:2.4rem;bottom:2.4rem;display:flex;align-items:center;gap:1.4rem;text-align:left;font-size:1.8rem;color:var(--muted)}
   .idle .qr img{width:9rem;height:9rem;border-radius:.8rem;background:#fff;padding:.4rem}
   .idle .qr b{color:var(--text);font-size:2rem}
+  /* video: picture-in-picture (corner) or split screen */
+  #board{position:absolute;inset:0}
+  #vid{position:absolute;display:none;background:#000;border-radius:1rem;overflow:hidden;border:.25rem solid var(--gold);box-shadow:0 0 2.4rem rgba(0,0,0,.7);z-index:5}
+  #vid iframe{width:100%;height:100%;border:0;display:block}
+  #vid .fake{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.6rem;background:linear-gradient(135deg,#0d3b2e,#145a3f 45%,#0b2a20);color:#fff;font-weight:800;font-size:2rem}
+  #vid .fake small{font-size:1.2rem;font-weight:600;opacity:.75}
+  .vpip #vid{display:block;right:1.6rem;top:44.8rem;width:18.2rem;height:10.2rem}
+  .vpip .strip{right:20.8rem}
+  .vsplit #vid{display:block;left:1.6rem;top:6.6rem;width:62rem;height:34.9rem}
+  .vsplit .strip{right:auto;width:62rem;top:42.6rem;height:12.3rem}
+  .rcol{position:absolute;left:65.2rem;right:1.6rem;top:6.6rem;bottom:1.1rem;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:1rem}
+  .pc{background:var(--panel);border:.3rem solid var(--line);border-radius:1.2rem;padding:.8rem;display:grid;grid-template-rows:4.4rem minmax(0,1fr) auto;position:relative;overflow:hidden}
+  .pc.act{border-color:var(--green);box-shadow:0 0 2rem rgba(63,208,138,.35)}
+  .pc .nb{font-size:2.2rem;padding:0 1rem;border-width:0;border-radius:.8rem}
+  .pc .nb .ball{width:2rem;height:2rem}.pc .dots i{width:1.1rem;height:1.1rem}
+  .pc .sv{display:flex;align-items:center;justify-content:center;font-size:8rem;line-height:1;min-height:0;overflow:hidden}
+  .pc.w .sv{color:var(--white)}.pc.y .sv{color:var(--gold)}
+  .pc .sv small{font-size:2rem;color:var(--muted);margin-left:.6rem;align-self:flex-end;margin-bottom:1.6rem;font-weight:700}
+  .pc .sl{display:flex;justify-content:space-around;font-size:1.4rem;color:var(--muted);font-weight:700}
+  .pc .sl b{font-size:2.3rem;color:var(--text);margin-left:.3rem}
+  .pc .shc{top:6rem;right:1.4rem;font-size:3.4rem}.pc .shc.over{font-size:2.2rem}
+  .pc .ext{bottom:auto;top:6.4rem;left:1.4rem}
+  .mc{background:var(--panel);border:.2rem solid var(--line);border-radius:1rem;padding:.7rem 1rem;text-align:center;color:var(--muted);font-size:1.5rem;line-height:1.35}
+  .mc .row{display:flex;justify-content:space-around;align-items:baseline}
+  .mc .row span{font-size:1.3rem;font-weight:700;letter-spacing:.05em}
+  .mc .row b{font-size:4.6rem;color:var(--text);margin-left:.5rem}.mc .row .inn b{color:#43d9c9}
+  .mc b{color:var(--text)}
+  .mc .scbar{position:static;height:1.1rem;margin-top:.6rem}
+  #vb{position:fixed;right:178px;bottom:14px;z-index:9;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 14px;font:600 15px system-ui;cursor:pointer;transition:opacity .4s;display:none}
+  body.nocur #vb{opacity:0;pointer-events:none}
   #fs{position:fixed;right:14px;bottom:14px;z-index:9;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 14px;font:600 15px system-ui;cursor:pointer;transition:opacity .4s}
   body.nocur #fs{opacity:0;pointer-events:none}
   #msg{position:fixed;left:10px;bottom:10px;z-index:9;font:13px system-ui;color:#fff;padding:5px 9px;border-radius:6px;display:none}
@@ -104,6 +134,7 @@
 </head>
 <body>
 <div id="stage"></div>
+<button id="vb" type="button">🎥 Βίντεο</button>
 <button id="fs" type="button">⛶ Πλήρης οθόνη</button>
 <div id="msg"></div>
 <script>
@@ -114,6 +145,39 @@
   var EVERY = 2500, ROTATE = 20000, WIN_HOLD = 90000;
   var q = {}; location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function(_, k, v){ q[k] = decodeURIComponent(v); });
   var stage = document.getElementById('stage'), msg = document.getElementById('msg');
+  stage.innerHTML = '<div id="board"></div><div id="vid"></div>';
+  var board = document.getElementById('board'), vidBox = document.getElementById('vid'), vb = document.getElementById('vb');
+  /* ---- video (YouTube live) ---- */
+  var CHANNEL = q.ch || 'UCucBSQXGArDB7wueSeQ6yog';      // 3 Cushion Chania
+  var VMODES = ['pip', 'split', 'off'], VLBL = { pip:'🎥 Μικρό βίντεο', split:'🎥 Μεγάλο βίντεο', off:'🎥 Χωρίς βίντεο' };
+  var VMODE = (VMODES.indexOf(q.video) >= 0) ? q.video : (function(){ try { return localStorage.getItem('tvVideo') || 'pip'; } catch(e){ return 'pip'; } })();
+  if (VMODES.indexOf(VMODE) < 0) VMODE = 'pip';
+  var VSRC = '', VNOW = '';   // VNOW = embed shown right now ('' = none)
+  function embedOf(u){
+    u = String(u||''); if (!u) return '';
+    var m = u.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+    var base = 'https://www.youtube-nocookie.com/embed/';
+    var opts = 'autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1';
+    if (m) return base + m[1] + '?' + opts;
+    if (/youtube\.com|youtu\.be/.test(u)) return 'https://www.youtube.com/embed/live_stream?channel=' + CHANNEL + '&' + opts;
+    return '';   // not YouTube: cannot be embedded
+  }
+  function setVideo(src){   // src = embed URL or ''; keeps the same player while the URL does not change
+    VSRC = src;
+    var show = src && VMODE !== 'off';
+    vb.style.display = src ? '' : 'none';
+    vb.textContent = VLBL[VMODE];
+    stage.classList.toggle('vpip', !!show && VMODE==='pip');
+    stage.classList.toggle('vsplit', !!show && VMODE==='split');
+    var want = show ? src : '';
+    if (want === VNOW) return;
+    VNOW = want;
+    if (!want){ vidBox.innerHTML = ''; return; }
+    vidBox.innerHTML = q.fakevid ? '<div class="fake">▶ YouTube Live<small>(εδώ παίζει το live βίντεο)</small></div>'
+      : '<iframe src="'+want+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="YouTube live"></iframe>';
+  }
+  vb.onclick = function(){ VMODE = VMODES[(VMODES.indexOf(VMODE)+1) % VMODES.length]; try { localStorage.setItem('tvVideo', VMODE); } catch(e){} lastKey = ''; poll(); };
+  addEventListener('keydown', function(e){ if (e.key==='v' || e.key==='V') vb.onclick(); });
 
   /* ---- 16:9 stage, 1rem = 1/100 of its width ---- */
   function fit(){
@@ -175,35 +239,56 @@
     var info = '<div class="info"><div>'+lbl+'</div><div>⏱ <b id="tclk">0:00</b>'+(fr?'':' · αγώνας <b id="tmclk">0:00</b>')+'</div>'+((prev||flags) ? '<div>'+prev+flags+'</div>' : '')+'</div>';
     // inning strip: the last innings that fit
     var la = tv.la || [], lb = tv.lb || [], oa = aA ? (o.run||0) : null, ob = aB ? (o.run||0) : null;
-    var tot = Math.max(la.length + (oa!=null?1:0), lb.length + (ob!=null?1:0)), N = 26, from = Math.max(0, tot - N);
+    var src = embedOf(o.vid); setVideo(src);
+    var SPLIT = !!src && VMODE==='split', PIP = !!src && VMODE==='pip';
+    var tot = Math.max(la.length + (oa!=null?1:0), lb.length + (ob!=null?1:0)), N = SPLIT ? 12 : (PIP ? 16 : 22), from = Math.max(0, tot - N);
     var hd = ''; for (var i=from;i<from+N;i++) hd += '<span>'+(i<tot ? i+1 : '')+'</span>';
     var strip = '<div class="strip"><span></span><div class="cells hd">'+hd+'</div>' +
       '<span class="lb">'+esc(short(o.a))+'</span><div class="cells">'+cellsRow(la, oa, N, from)+'</div>' +
       '<span class="lb">'+esc(short(o.b))+'</span><div class="cells">'+cellsRow(lb, ob, N, from)+'</div></div>';
-    stage.innerHTML =
+    if (SPLIT){
+      var card = function(s){
+        var a = s==='A', b = a ? ba : bb, act = a ? aA : aB, h = (a ? tv.ha : tv.hb) || [0,0], ex = o.sc ? (a ? o.sc.ea : o.sc.eb) : 0, exh = '';
+        if (o.sc){ exh = '<span class="ext">EXT '; for (var e=0;e<ex;e++) exh += '<i></i>'; exh += (ex ? '' : '–')+'</span>'; }
+        return '<div class="pc '+(b||'w')+(act?' act':'')+'">'+nameBar(s)+(act && o.sc ? '<span class="shc" id="shc"></span>' : '')+exh +
+          '<div class="sv num">'+(a?o.pa:o.pb)+'<small>/'+(a?o.ta:o.tb)+'</small></div>' +
+          '<div class="sl"><span>HR1<b>'+(h[0]||0)+'</b></span><span>HR2<b>'+(h[1]||0)+'</b></span><span>Μ.Ο.<b>'+esc(a?tv.ga:tv.gb)+'</b></span></div></div>';
+      };
+      var mcard = '<div class="mc"><div class="row"><span class="inn">ΣΤΕΚΙΕΣ<b class="num">'+(o.inn||tv.ls||0)+'</b>'+(o.lim?'<small>/'+o.lim+'</small>':'')+'</span><span>ΣΕΡΙ<b class="num">'+(o.run||0)+'</b></span></div>' +
+        '<div>'+lbl+' · ⏱ <b id="tclk">0:00</b>'+(fr?'':' · αγώνας <b id="tmclk">0:00</b>')+'</div>'+((prev||flags) ? '<div>'+prev+flags+'</div>' : '') +
+        (o.sc ? '<div class="scbar" id="scbar">'+new Array(31).join('<i></i>')+'</div>' : '')+'</div>';
+      board.innerHTML = '<div class="hdr"><img src="'+LOGO+'" alt=""><span class="t">'+esc(o.title||'3-Cushion Chania')+'</span><span class="m">'+(o.no?'Αγ. '+esc(o.no):'')+(o.rd?' · '+esc(o.rd):'')+(o.table?' · Τραπ. '+esc(o.table):'')+'</span><span class="sp"></span>' +
+        (multi ? '<span class="rot">'+multi+'</span>' : '') + '<span class="live"><i></i>LIVE</span><span class="clk" id="nowclk">'+now()+'</span></div>' +
+        '<div class="rcol">'+card('A')+mcard+card('B')+'</div>' + strip;
+      stage.classList.remove('hassc');
+      tick(); scTick && scTick();
+      return;
+    }
+    var html =
       '<div class="hdr"><img src="'+LOGO+'" alt=""><span class="t">'+esc(o.title||'3-Cushion Chania')+'</span><span class="m">'+(o.no?'Αγ. '+esc(o.no):'')+(o.rd?' · '+esc(o.rd):'')+(o.table?' · Τραπ. '+esc(o.table):'')+'</span><span class="sp"></span>' +
         (multi ? '<span class="rot">'+multi+'</span>' : '') + '<span class="live"><i></i>LIVE</span><span class="clk" id="nowclk">'+now()+'</span></div>' +
       '<div class="names">'+nameBar('A')+nameBar('B')+'</div>' + (o.sc ? '<div class="scbar" id="scbar">'+new Array(31).join('<i></i>')+'</div>' : '') +
       '<div class="main">'+side('A')+'<div class="mid"><div class="box inn"><span class="k">ΣΤΕΚΙΕΣ</span><span class="v num">'+(o.inn||tv.ls||0)+'</span>'+(o.lim ? '<span class="lim">/'+o.lim+'</span>' : '')+'</div>' +
         '<div class="box"><span class="k">ΣΕΡΙ</span><span class="v num">'+(o.run||0)+'</span></div>'+info+'</div>'+side('B')+'</div>' + strip;
-    stage.className = o.sc ? 'hassc' : '';
+    board.innerHTML = html;
+    stage.classList.toggle('hassc', !!o.sc);
     tick();
   }
   function short(n){ var p = String(n||'').trim().split(/\s+/); if (p.length<2) return n||''; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }
   function drawWinner(o){
-    stage.className = '';
+    stage.classList.remove('hassc'); setVideo('');
     var tv = o.tv || {}, aWon = o.sa > o.sb, W = aWon ? 'A' : 'B';
     var line;
     if (o.fr) line = 'νίκησε με <b>'+(aWon ? o.pa+'–'+o.pb : o.pb+'–'+o.pa)+'</b> σε <b>'+(tv.ti||tv.ls||'')+'</b> στεκιές';
     else line = 'νίκησε <b>'+(aWon ? o.sa+'–'+o.sb : o.sb+'–'+o.sa)+'</b> σε σετ' + ((o.prev && o.prev.length) ? '<div class="st">'+o.prev.map(function(p){ var x = String(p).split('–'); return aWon ? p : (x[1]+'–'+x[0]); }).join(' · ')+'</div>' : '');
     var h = W==='A' ? tv.ha : tv.hb;
-    stage.innerHTML = '<div class="full win"><div class="tr">🏆</div><div class="nm">'+ball(W==='A'?o.ba:o.bb)+esc(o.win || (W==='A'?o.a:o.b))+'</div><div class="ln">'+line+'</div>' +
+    board.innerHTML = '<div class="full win"><div class="tr">🏆</div><div class="nm">'+ball(W==='A'?o.ba:o.bb)+esc(o.win || (W==='A'?o.a:o.b))+'</div><div class="ln">'+line+'</div>' +
       '<div class="st">Μ.Ο. <b>'+esc(W==='A'?tv.ga:tv.gb)+'</b> · Μεγ. σερί <b>'+((h&&h[0])||0)+'</b>'+(o.mel ? ' · ⏱ <b>'+fmt(o.mel)+'</b>' : '')+'</div>' +
       '<div class="st" style="margin-top:2.4rem;font-size:2rem">'+esc(o.title||'3-Cushion Chania')+(o.no?' · Αγ. '+esc(o.no):'')+(o.rd?' · '+esc(o.rd):'')+'</div></div>';
   }
   function drawIdle(){
-    stage.className = '';
-    stage.innerHTML = '<div class="full idle"><img class="logo" src="'+LOGO+'" alt=""><div class="t">3-Cushion Chania</div>' +
+    stage.classList.remove('hassc'); setVideo('');
+    board.innerHTML = '<div class="full idle"><img class="logo" src="'+LOGO+'" alt=""><div class="t">3-Cushion Chania</div>' +
       '<div class="s">Κανένας αγώνας σε εξέλιξη αυτή τη στιγμή</div><div class="clk num" id="nowclk">'+now()+'</div>' +
       '<div class="qr"><div><b>Πρόγραμμα & αποτελέσματα</b><br>tinyurl.com/3cushionschania</div><img src="'+QR+'" alt=""></div></div>';
   }
@@ -300,7 +385,7 @@
     var la = [2,0,1,5,0,1,3,0,1,2,0,1,0,4].concat([1,0,2].slice(0, t%3)), lb = [0,1,3,0,2,0,1,6,0,1,0,2,1,0];
     var o = { id:'W2-1', no:13, rd:'Γύρος 2', title:'3-Cushion Chania', table:'1', a:'ΠΕΤΡΟΥΛΑΚΗΣ Κ.', b:'ΜΑΡΚΟΥΛΑΚΗΣ Ν.',
       pa:20+(t%3), pb:21, ta:40, tb:40, sa:0, sb:0, set:1, inn:15, lim:0, act:'A', run:t%3, fin:false, done:false, fr:true, tbk:false,
-      prev:[], ba:'w', bb:'y', hca:0, hcb:4, sel:2400+t*2.5, mel:2400+t*2.5, run1:true, upd:Date.now(),
+      prev:[], ba:'w', bb:'y', hca:0, hcb:4, vid:(q.demo==='novid' ? '' : 'https://www.youtube.com/@3CushionChania/live'), sel:2400+t*2.5, mel:2400+t*2.5, run1:true, upd:Date.now(),
       tv:{ ga:'1.333', gb:'1.214', ha:[5,4], hb:[6,3], la:la, lb:lb, ti:15, ls:0 } };
     if (q.demo==='shot' || q.demo==='sets'){ var el = (Date.now()/1000) % 45; o.sc = { r: 40 - el, run: true, len: 40, ea: 1, eb: 2, n: Math.floor(Date.now()/45000) }; }
     if (q.demo==='sets'){ o.fr = false; o.ta = o.tb = 15; o.pa = 9+(t%3); o.pb = 12; o.sa = 1; o.sb = 0; o.set = 2; o.prev = ['15–11']; o.lim = 35; o.hcb = 0; o.fin = t>5; }
