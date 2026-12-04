@@ -468,7 +468,7 @@ var DEFAULTS = {
   Subtitle:'Διπλού αποκλεισμού · 2 νικηφόρα σετ · 15 καραμπόλες ανά σετ · όριο 35 ιστορίες',
   Notice:'', LogoURL:'', Footer:'Πατήστε σε έναν αγώνα για λεπτομέρειες',
   ColAccent:'#e2bd62', ColBg:'#0b1d2b', ColCard:'#143246', ColWin:'#2fb377', ColLive:'#e5484d', ColMode:'dark',
-  ShowScoreBtn:'1', ShowTvBtn:'1', ShowOnline:'1', OnlineWord:'online', ShowPhones:'1', ShowArchive:'1', ShowHcpBadge:'1', ShowRecords:'1', LiveRefresh:'8',
+  ShowScoreBtn:'1', ShowTvBtn:'1', ShowTimers:'0', ShowOnline:'1', OnlineWord:'online', ShowPhones:'1', ShowArchive:'1', ShowHcpBadge:'1', ShowRecords:'1', LiveRefresh:'8',
   InningsLimit:'35', MatchFmt:'s15', HcOn:'0', LastShot:'1', BreakBall:'w', ShotClock:'0', ShotExt:'2', ShotSound:'1',
   TabBracket:'Πλαίσιο', TabSchedule:'Πρόγραμμα', TabResults:'Αποτελέσματα', TabPlayers:'Παίκτες & Μ.Ο.', TabArchive:'🏆 Αρχείο',
   SecW:'Πλαίσιο Νικητών', SecL:'Πλαίσιο Ηττημένων', SecF:'Μεγάλος Τελικός',
@@ -489,7 +489,7 @@ var DEFAULTS = {
 var SETTINGS_FORM = [
   ['📝 Κεφαλίδα & ανακοίνωση',[['Title','Τίτλος'],['Subtitle','Υπότιτλος'],['Notice','Ανακοίνωση (εμφανίζεται πάνω-πάνω · κενό = καμία)','area'],['LogoURL','Λογότυπο: σύνδεσμος εικόνας (κενό = το προεπιλεγμένο)'],['Footer','Υποσέλιδο']]],
   ['🎨 Χρώματα',[['Palette','Έτοιμες παλέτες — πατήστε μία (προεπισκόπηση αμέσως, μετά «Αποθήκευση»)','palette'],['ColMode','Στυλ','mode'],['ColAccent','Χρώμα τονισμού (χρυσό)','color'],['ColBg','Φόντο σελίδας','color'],['ColCard','Φόντο καρτών','color'],['ColWin','Χρώμα νικητή','color'],['ColLive','Χρώμα LIVE','color']]],
-  ['⚙️ Εμφάνιση & λειτουργίες',[['ShowScoreBtn','Κουμπί «Σκορ» στην αρχική οθόνη','toggle'],['ShowTvBtn','Κουμπί «📺 TV» για όλους (πίνακας σκορ σε μεγάλη οθόνη)','toggle'],['ShowOnline','Μετρητής «online τώρα»','toggle'],['ShowPhones','Τηλέφωνα παικτών ορατά','toggle'],['ShowArchive','Καρτέλα «Αρχείο»','toggle'],['ShowHcpBadge','Σήμα handicap δίπλα στα ονόματα','toggle'],['ShowRecords','Ρεκόρ σερί (🔥)','toggle'],['LiveRefresh','Ανανέωση live & online κάθε (δευτερόλεπτα, 5–60)','number',[5,60]]]],
+  ['⚙️ Εμφάνιση & λειτουργίες',[['ShowScoreBtn','Κουμπί «Σκορ» στην αρχική οθόνη','toggle'],['ShowTvBtn','Κουμπί «📺 TV» για όλους (πίνακας σκορ σε μεγάλη οθόνη)','toggle'],['ShowTimers','⏱ Χρονόμετρα σετ/αγώνα στις οθόνες (σκόρερ, θεατές, TV, YouTube)','toggle'],['ShowOnline','Μετρητής «online τώρα»','toggle'],['ShowPhones','Τηλέφωνα παικτών ορατά','toggle'],['ShowArchive','Καρτέλα «Αρχείο»','toggle'],['ShowHcpBadge','Σήμα handicap δίπλα στα ονόματα','toggle'],['ShowRecords','Ρεκόρ σερί (🔥)','toggle'],['LiveRefresh','Ανανέωση live & online κάθε (δευτερόλεπτα, 5–60)','number',[5,60]]]],
   ['🎱 Κανόνες αγώνα',[['MatchFmt','Μορφή αγώνα','select',[['s15','3 σετ των 15 (2 νικηφόρα)'],['m30','Ένας αγώνας στους 30'],['m40','Ένας αγώνας στους 40']]],['BreakBall','Μπάλα αυτού που σπάει','select',[['w','⚪ Λευκή (ο αντίπαλος κίτρινη)'],['y','🟡 Κίτρινη (ο αντίπαλος λευκή)']]],['HcOn','Handicap με κατηγορίες (αβάντζο πόντων — βλ. 🏷️ Κατηγορίες)','toggle'],['LastShot','Σετ των 15: όταν φτάσει πρώτος αυτός που έσπασε, ο αντίπαλος παίζει την τελευταία του στεκιά','toggle'],['InningsLimit','Όριο στεκιών στα σετ των 15 (0 = χωρίς όριο · οι αγώνες στους 30/40 δεν έχουν όριο)','number',[0,200]],['ShotClock','⏱ Χρόνος βολής (shot clock)','select',[['0','Όχι'],['30','30 δευτ.'],['40','40 δευτ.'],['50','50 δευτ.'],['60','60 δευτ.']]],['ShotExt','⏱ Παρατάσεις χρόνου (time-out) ανά παίκτη ανά αγώνα','select',[['0','Καμία'],['1','1'],['2','2'],['3','3']]],['ShotSound','⏱ Ήχος στον σκόρερ (μπιπ στα 10″ και 5″–0)','toggle']]],
   ['🗂️ Καρτέλες',[['TabBracket','Καρτέλα 1'],['TabSchedule','Καρτέλα 2'],['TabResults','Καρτέλα 3'],['TabPlayers','Καρτέλα 4'],['TabArchive','Καρτέλα 5']]],
   ['🏷️ Τίτλοι ενοτήτων',[['SecW','Πλαίσιο νικητών'],['SecL','Πλαίσιο ηττημένων'],['SecF','Τελικός'],['PlayingNow','Παίζονται τώρα'],['Upcoming','Επόμενοι αγώνες'],['Standings','Τελική κατάταξη'],['StatsTitle','Στατιστικά'],['ArchiveList','Προηγούμενα τουρνουά'],['AllTime','Συνολικά στατιστικά'],['RecordT','Ρεκόρ τουρνουά'],['HlAvg','Highlight: καλύτερος Γ.Μ.Ο.'],['HlMatch','Highlight: καλύτερος αγώνας'],['HlSet','Highlight: ταχύτερο σετ'],['HlComeback','Highlight: ανατροπές'],['HlUnbeaten','Highlight: αήττητοι'],['RecordAll','Ρεκόρ όλων των τουρνουά']]],
@@ -1090,7 +1090,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.0';
+var APP_VER = 'v3.1';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -1787,7 +1787,7 @@ function winnerInfo(S){   // text for the winner card
   if (FR){ var x = S.sets[S.sets.length-1]; line = 'νίκησε με <b>'+(x[lc(W)]+hcS(S,W))+'–'+(x[lc(L)]+hcS(S,L))+'</b> σε <b>'+x.inn+'</b> '+esc(iw); }
   else line = 'νίκησε <b>'+sw[W==='A'?0:1]+'–'+sw[W==='A'?1:0]+'</b> σε σετ <span class="wsets">('+(S.sets||[]).map(function(x){ return (x[lc(W)]+hcS(S,W))+'–'+(x[lc(L)]+hcS(S,L)); }).join(' · ')+')</span>';
   var runs = logRuns(S, lc(W)); hr = Math.max(hr, runs[0]||0);
-  return { side:W, name:name, line:line, stats:'Μ.Ο. <b>'+(inn ? (made/inn).toFixed(3) : '–')+'</b> · Μεγ. σερί <b>'+(hr||'–')+'</b>'+(S.tEnd && S.t0 ? ' · ⏱ <b>'+fmtDur(Math.round(liveMatchSec(S)))+'</b>' : '') };
+  return { side:W, name:name, line:line, stats:'Μ.Ο. <b>'+(inn ? (made/inn).toFixed(3) : '–')+'</b> · Μεγ. σερί <b>'+(hr||'–')+'</b>'+(S.tEnd && S.t0 && ON('ShowTimers') ? ' · ⏱ <b>'+fmtDur(Math.round(liveMatchSec(S)))+'</b>' : '') };
 }
 function liveCurText(S){
   var c = S.cur; if (!c) return '';
@@ -1910,7 +1910,7 @@ function ovOf(S){
     ta:g, tb:g, sa:sw[0], sb:sw[1], set: c ? c.n : 0, inn: c ? curInn(c) : 0, lim:limS(S),
     fr: isFrameS(S), tbk: !!(c && c.tbk), iw: T('InningsShort'), ba: ballOf(S,'A'), bb: ballOf(S,'B'),
     win: S.done ? pname(setsWon(S)[0] > setsWon(S)[1] ? +S.pA : +S.pB) : '',
-    hca: hcS(S,'A'), hcb: hcS(S,'B'), tv: tvStats(S), vid: matchVideo(S) || '',
+    hca: hcS(S,'A'), hcb: hcS(S,'B'), tv: tvStats(S), vid: matchVideo(S) || '', tm: ON('ShowTimers'),
     sc: (scOn(S) && S.sc && S.sc.t0 && c && !c.tie && !c.tbWait) ? { r: Math.round(scRem(S)*10)/10, run: !S.sc.paused, len: +S.scLen, ea: scLeft(S,'A'), eb: scLeft(S,'B'), n: S.sc.n||0 } : null,
     act: on ? c.active : '', run: on ? (c.run||0) : 0, fin: !!(c && c.fin), done: !!S.done,
     prev: isFrameS(S) ? [] : (S.sets||[]).map(function(x){ return (x.a+hcS(S,'A'))+'–'+(x.b+hcS(S,'B')); }),
@@ -2004,7 +2004,7 @@ function renderSB(){
     (scoring ? '<span id="sbSync" title="Συγχρονισμός">✓</span>' : '<span style="font-size:11px;color:var(--muted)">'+(S.by?esc(S.by):'')+'</span>') +
     '<button class="sbx" id="sbClose">✕</button></div>';
   var info = '<div class="sbinfo">' + (c ? (FR ? 'Αγώνας στους <b>'+goalOf(S,c)+'</b>'+(c.tbk?' (παράταση)':'') : 'Σετ <b>'+c.n+'</b> των '+goalOf(S,c))+' · '+esc(T('Innings'))+' <b>'+curInn(c)+'</b>'+(limS(S)?'/'+limS(S):'') : (S.done ? '<b>Τέλος αγώνα</b>' : (FR ? 'Έναρξη αγώνα στους '+goalOf(S,null) : 'Ανάμεσα στα σετ'))) +
-    (FR ? '' : ' · Σετ <b>'+sw[0]+'–'+sw[1]+'</b>') + '</div>' + (S.t0 ? '<div class="sbclock" id="sbClock">'+clockText(S)+'</div>' : '');
+    (FR ? '' : ' · Σετ <b>'+sw[0]+'–'+sw[1]+'</b>') + '</div>' + (S.t0 && ON('ShowTimers') ? '<div class="sbclock" id="sbClock">'+clockText(S)+'</div>' : '');
   var hist = (S.sets||[]).map(function(x,i){ return '<span>'+(FR?'Τελικό':'Σετ '+(i+1))+': <b>'+(x.a+hcS(S,'A'))+'–'+(x.b+hcS(S,'B'))+'</b> ('+x.inn+(x.sec?' · ⏱ '+fmtDur(x.sec):'')+')</span>'; }).join('');
   var strip = '';
   if (c && c.la && c.lb && !c.nolog){ var opn = !c.tie && !c.tbWait; strip = logGrid(c.la, c.lb, nA, nB, 0, 0, opn && c.active==='A' ? (c.run||0) : null, opn && c.active==='B' ? (c.run||0) : null); }
