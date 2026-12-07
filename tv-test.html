@@ -127,6 +127,30 @@
   .mc .scbar{position:static;height:1.1rem;margin-top:.6rem}
   #vb{position:fixed;right:178px;bottom:14px;z-index:9;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 14px;font:600 15px system-ui;cursor:pointer;transition:opacity .4s;display:none}
   body.nocur #vb{opacity:0;pointer-events:none}
+  /* idle screen with the next matches */
+  .idle2{position:absolute;inset:0}
+  .idle2 .top{position:absolute;left:3rem;right:3rem;top:2.4rem;height:9rem;display:flex;align-items:center;gap:2rem}
+  .idle2 .top img{width:9rem;height:9rem;border-radius:50%;box-shadow:0 0 2.4rem rgba(229,181,60,.35)}
+  .idle2 .top .t{font-size:4.4rem;font-weight:900;letter-spacing:.02em}
+  .idle2 .top .s{font-size:1.9rem;color:var(--muted);margin-top:.2rem}
+  .idle2 .top .clk{margin-left:auto;font-size:5.6rem;font-weight:800}
+  .nx{position:absolute;left:3rem;right:3rem;top:13.2rem;bottom:2.4rem;display:grid;grid-template-columns:minmax(0,1fr) 16rem;grid-template-rows:minmax(0,1fr);gap:2.4rem}
+  .nx > div:first-child{min-height:0;overflow:hidden}
+  .nx h2{font-size:2.1rem;font-weight:800;color:var(--gold2);letter-spacing:.04em;margin-bottom:.8rem}
+  .nxl{display:flex;flex-direction:column;gap:.75rem}
+  .nxi{display:grid;grid-template-columns:22rem minmax(0,1fr);align-items:center;gap:1.4rem;background:var(--panel);border:.2rem solid var(--line);border-radius:1rem;padding:0 1.4rem;height:5.1rem}
+  .nxi.today{border-color:var(--gold);box-shadow:0 0 1.4rem rgba(229,181,60,.25)}
+  .nxi .w{font-size:1.35rem;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .nxi .w b{display:block;font-size:1.9rem;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+  .nxi.today .w b{color:var(--gold2)}
+  .nxi .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.2rem;font-size:2.3rem;font-weight:800;min-width:0}
+  .nxi .vs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nxi .vs .r{text-align:right}.nxi .vs .x{color:var(--dim);font-size:1.6rem;font-weight:700}
+  .nxi .vs .ph{color:var(--muted);font-weight:600;font-style:italic;font-size:2rem}
+  .nxi .ct{display:inline-block;font-size:1.3rem;font-weight:800;border:.15rem solid var(--gold);color:var(--gold);border-radius:.5rem;padding:0 .45rem;margin:0 .5rem;vertical-align:.3rem}
+  .nxq{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:1rem;font-size:1.5rem;color:var(--muted)}
+  .nxq img{width:13rem;height:13rem;border-radius:1rem;background:#fff;padding:.5rem}
+  .nxq b{color:var(--text);font-size:1.7rem}
   #fs{position:fixed;right:14px;bottom:14px;z-index:9;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 14px;font:600 15px system-ui;cursor:pointer;transition:opacity .4s}
   body.nocur #fs{opacity:0;pointer-events:none}
   #msg{position:fixed;left:10px;bottom:10px;z-index:9;font:13px system-ui;color:#fff;padding:5px 9px;border-radius:6px;display:none}
@@ -288,6 +312,20 @@
   }
   function drawIdle(){
     stage.classList.remove('hassc'); setVideo('');
+    var up = UPC && UPC.items && UPC.items.length ? UPC.items : null;
+    if (up){
+      var row = function(m){
+        var when = (m.date || m.time) ? '<b>'+esc([m.date, m.time].filter(Boolean).join(' · '))+'</b>' : '<b>Χωρίς ώρα</b>';
+        var nm = function(n, known, cat){ return known ? esc(n) + (cat ? '<span class="ct">'+esc(cat)+'</span>' : '') : '<span class="ph">'+esc(n)+'</span>'; };
+        return '<div class="nxi'+(m.today?' today':'')+'"><div class="w">'+when+'Αγ. '+esc(m.no)+' · '+esc(m.rd)+(m.table ? ' · Τραπ. '+esc(m.table) : '')+'</div>' +
+          '<div class="vs"><span>'+nm(m.a, m.ka, m.ca)+'</span><span class="x">vs</span><span class="r">'+nm(m.b, m.kb, m.cb)+'</span></div></div>';
+      };
+      board.innerHTML = '<div class="idle2"><div class="top"><img src="'+LOGO+'" alt=""><div><div class="t">'+esc((UPC && UPC.title) || '3-Cushion Chania')+'</div>' +
+        '<div class="s">Κανένας αγώνας σε εξέλιξη αυτή τη στιγμή</div></div><div class="clk num" id="nowclk">'+now()+'</div></div>' +
+        '<div class="nx"><div><h2>ΕΠΟΜΕΝΟΙ ΑΓΩΝΕΣ</h2><div class="nxl">'+up.slice(0,6).map(row).join('')+'</div></div>' +
+        '<div class="nxq"><img src="'+QR+'" alt=""><div><b>Πρόγραμμα & αποτελέσματα</b><br>tinyurl.com/3cushionschania</div></div></div></div>';
+      return;
+    }
     board.innerHTML = '<div class="full idle"><img class="logo" src="'+LOGO+'" alt=""><div class="t">3-Cushion Chania</div>' +
       '<div class="s">Κανένας αγώνας σε εξέλιξη αυτή τη στιγμή</div><div class="clk num" id="nowclk">'+now()+'</div>' +
       '<div class="qr"><div><b>Πρόγραμμα & αποτελέσματα</b><br>tinyurl.com/3cushionschania</div><img src="'+QR+'" alt=""></div></div>';
@@ -320,6 +358,32 @@
   }
   setInterval(scTick, 200);
 
+  /* ---- next matches: the app runs invisibly in a hidden frame and is asked for its schedule ---- */
+  var APP_PAGE = 'test.html', UPC = null, appFrame = null;
+  function startApp(){
+    if (q.demo || q.next === '0') return;
+    appFrame = document.createElement('iframe');
+    appFrame.src = APP_PAGE + '?embed=1';
+    appFrame.setAttribute('aria-hidden', 'true'); appFrame.tabIndex = -1;
+    appFrame.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:0;border:0;visibility:hidden';
+    document.body.appendChild(appFrame);
+  }
+  function readUpcoming(){
+    if (q.demo === 'idle'){ UPC = demoUpcoming(); return; }
+    try { var w = appFrame && appFrame.contentWindow; var u = w && w.upcomingForTV && w.upcomingForTV(6); if (u) UPC = u; } catch(e){}
+  }
+  function demoUpcoming(){
+    return { title:'3-Cushion Chania', items:[
+      { no:14, rd:'Γύρος 2', date:'Τρί 8/12', time:'16:30', table:'1', today:true, a:'ΙΓΓΛΕΖΑΚΗΣ Β.', b:'ΧΑΤΟΥΠΗΣ Α.', ka:true, kb:true, ca:'B', cb:'A' },
+      { no:16, rd:'Γύρος 2', date:'Τρί 8/12', time:'18:00', table:'2', today:true, a:'ΜΑΡΚΟΥΛΑΚΗΣ Ν.', b:'ΚΩΝΣΤΑΝΤΙΝΙΔΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ', ka:true, kb:true, ca:'A+', cb:'' },
+      { no:23, rd:'Ημιτελικά', date:'Πεμ 10/12', time:'19:00', table:'', a:'ΜΠΙΤΣΑΚΗΣ Δ.', b:'Νικητής Αγ. 14', ka:true, kb:false, ca:'C', cb:'' },
+      { no:24, rd:'Ημιτελικά', date:'Πεμ 10/12', time:'20:30', table:'', a:'ΚΑΜΗΛΑΚΗΣ Σ.', b:'Νικητής Αγ. 16', ka:true, kb:false, ca:'A+', cb:'' },
+      { no:18, rd:'Ηττημένοι Γ1', date:'', time:'', table:'', a:'ΒΟΥΓΙΟΥΚΑΛΑΚΗΣ Α.', b:'ΣΤΑΥΛΑΣ Δ.', ka:true, kb:true, ca:'D', cb:'C' } ] };
+  }
+  startApp();
+  setInterval(function(){ readUpcoming(); if (lastKey.charAt(0) === 'I'){ var k = lastKey; lastKey = ''; poll(); } }, 10000);
+  setTimeout(readUpcoming, 4000); setTimeout(readUpcoming, 8000);
+
   /* ---- choose which live match to show ---- */
   function pick(list){
     list = (list || []).filter(function(x){ return x && x.a; });
@@ -343,7 +407,7 @@
     } else TK = null;
     var show = o ? (o.done ? 'W' : 'L') : (LAST_DONE && Date.now() - LAST_DONE_AT < WIN_HOLD ? 'W' : 'I');
     var obj = show==='W' ? (o || LAST_DONE) : o;
-    var key = show + JSON.stringify(obj) + (p.multi||'');
+    var key = show + JSON.stringify(obj) + (p.multi||'') + (show==='I' ? JSON.stringify(UPC) : '');
     if (key === lastKey) return;
     lastKey = key;
     if (show==='L') drawLive(o, p.multi); else if (show==='W') drawWinner(obj); else drawIdle();
@@ -392,6 +456,7 @@
     if (q.demo==='win'){ o.done = true; o.act = ''; o.run = 0; o.pa = 40; o.pb = 33; o.sa = 1; o.sb = 0; o.set = 0; o.inn = 0; o.win = o.a; o.mel = 5025; o.tv.ti = 52; }
     return { now:Date.now(), live:[o] };
   }
+  if (q.demo === 'idle') readUpcoming();
   poll(); setInterval(poll, EVERY);
 })();
 </script>
