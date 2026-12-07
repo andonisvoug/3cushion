@@ -925,10 +925,12 @@ window.upcomingForTV = function(max){
     var sched = o.rec && (o.rec.Date || o.rec.Time);
     return (o.pA && o.pB) || sched;
   });
-  list.sort(function(a,b){ return sortKey(a)<sortKey(b)?-1:1; });
+  // order: dated today or later → no date yet → postponed (date already passed, no result) at the bottom
+  var grp = function(o){ var dd = o.rec && o.rec.Date; return !dd ? 1 : (dd < today ? 2 : 0); };
+  list.sort(function(a,b){ var ga = grp(a), gb = grp(b); if (ga !== gb) return ga - gb; return sortKey(a)<sortKey(b)?-1:1; });
   return { title: T('Title'), items: list.slice(0, max||6).map(function(o){
     var r = o.rec || {}, ca = o.pA ? catOf(pname(o.pA)) : null, cb = o.pB ? catOf(pname(o.pB)) : null;
-    return { no:o.def.no, rd:roundName(o.def), date: r.Date ? fmtDate(r.Date) : '', time: r.Time||'', table: r.Table||'', today: r.Date===today,
+    return { no:o.def.no, rd:roundName(o.def), date: r.Date ? fmtDate(r.Date) : '', time: r.Time||'', table: r.Table||'', today: r.Date===today, post: !!(r.Date && r.Date < today),
       a: o.pA ? pname(o.pA) : placeholder(o.def.a), b: o.pB ? pname(o.pB) : placeholder(o.def.b), ka: !!o.pA, kb: !!o.pB,
       ca: (ca && ON('ShowHcpBadge')) ? ca.n : '', cb: (cb && ON('ShowHcpBadge')) ? cb.n : '' };
   }) };
@@ -1110,7 +1112,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.2';
+var APP_VER = 'v3.3';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */

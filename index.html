@@ -914,6 +914,28 @@ function listItem(o, showSets){
 }
 function sortKey(o){ var r=o.rec||{}; return (r.Date||'9999-99-99')+' '+(r.Time||'99:99')+' '+('0'+o.def.no).slice(-2); }
 
+/* ---- next matches for the TV page (tv.html loads this page invisibly with ?embed=1 and calls this) ---- */
+window.upcomingForTV = function(max){
+  if (!DATA || !DEF || !R) return null;
+  var liv = liveIds(), d = new Date(), z = function(n){ return ('0'+n).slice(-2); };
+  var today = d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+  var list = DEF.map(function(m){ return R[m.id]; }).filter(function(o){
+    if (!o || !o.active || o.done || o.auto || liv.indexOf(o.def.id) >= 0) return false;
+    if ((o.pA && isByeSeed(o.pA)) || (o.pB && isByeSeed(o.pB))) return false;
+    var sched = o.rec && (o.rec.Date || o.rec.Time);
+    return (o.pA && o.pB) || sched;
+  });
+  // order: dated today or later → no date yet → postponed (date already passed, no result) at the bottom
+  var grp = function(o){ var dd = o.rec && o.rec.Date; return !dd ? 1 : (dd < today ? 2 : 0); };
+  list.sort(function(a,b){ var ga = grp(a), gb = grp(b); if (ga !== gb) return ga - gb; return sortKey(a)<sortKey(b)?-1:1; });
+  return { title: T('Title'), items: list.slice(0, max||6).map(function(o){
+    var r = o.rec || {}, ca = o.pA ? catOf(pname(o.pA)) : null, cb = o.pB ? catOf(pname(o.pB)) : null;
+    return { no:o.def.no, rd:roundName(o.def), date: r.Date ? fmtDate(r.Date) : '', time: r.Time||'', table: r.Table||'', today: r.Date===today, post: !!(r.Date && r.Date < today),
+      a: o.pA ? pname(o.pA) : placeholder(o.def.a), b: o.pB ? pname(o.pB) : placeholder(o.def.b), ka: !!o.pA, kb: !!o.pB,
+      ca: (ca && ON('ShowHcpBadge')) ? ca.n : '', cb: (cb && ON('ShowHcpBadge')) ? cb.n : '' };
+  }) };
+};
+
 function renderSchedule(){
   var up = DEF.map(function(m){return R[m.id];}).filter(function(o){ return o.active && o.pA && o.pB && !o.done && !isByeSeed(o.pA) && !isByeSeed(o.pB); });
   up.sort(function(a,b){ return sortKey(a)<sortKey(b)?-1:1; });
@@ -1090,7 +1112,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.1';
+var APP_VER = 'v3.3';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -2386,8 +2408,9 @@ function hashParams(){
   var o = {}; String(location.hash||'').replace(/^#/,'').split('&').forEach(function(p){ var i = p.indexOf('='); if (i > 0) o[decodeURIComponent(p.slice(0,i))] = decodeURIComponent(p.slice(i+1)); });
   return o;
 }
+var EMBED = /[?&]embed=1\b/.test(location.search);   // loaded invisibly by the TV page: no visitor stats
 function logVisitOnce(){
-  if (VID || ARCH_VIEW) return;
+  if (VID || ARCH_VIEW || EMBED) return;
   var hp = hashParams(), ua = navigator.userAgent || '';
   var dev = /iPad|Tablet/i.test(ua) ? 'tablet' : (/Mobi|iPhone|Android/i.test(ua) ? 'mobile' : 'desktop');
   var src = (hp.s || '').toLowerCase().replace(/[^a-z]/g,'').slice(0,12);
@@ -2396,7 +2419,7 @@ function logVisitOnce(){
   });
 }
 function doPing(){
-  if (document.hidden) return;
+  if (document.hidden || EMBED) return;
   api2('ping', [CID, VID], function(n){ ONLINE_N = +n || 0; renderOnline(); });
 }
 function pingTick(){

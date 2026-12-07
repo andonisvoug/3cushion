@@ -143,6 +143,7 @@
   .nxi .w{font-size:1.35rem;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .nxi .w b{display:block;font-size:1.9rem;color:var(--text);overflow:hidden;text-overflow:ellipsis}
   .nxi.today .w b{color:var(--gold2)}
+  .nxi .w b.pp{color:#ff8a7a}.nxi.post{opacity:.8;border-style:dashed}
   .nxi .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1.2rem;font-size:2.3rem;font-weight:800;min-width:0}
   .nxi .vs span{overflow:hidden;white-space:nowrap}
   .nxi .vs .r{text-align:right}.nxi .vs .x{color:var(--dim);font-size:1.6rem;font-weight:700}
@@ -329,9 +330,9 @@
     var up = UPC && UPC.items && UPC.items.length ? UPC.items : null;
     if (up){
       var row = function(m){
-        var when = (m.date || m.time) ? '<b>'+esc([m.date, m.time].filter(Boolean).join(' · '))+'</b>' : '<b>Χωρίς ώρα</b>';
+        var when = m.post ? '<b class="pp">Αναβολή · '+esc(m.date)+'</b>' : ((m.date || m.time) ? '<b>'+esc([m.date, m.time].filter(Boolean).join(' · '))+'</b>' : '<b>Χωρίς ώρα</b>');
         var nm = function(n, known, cat){ return known ? esc(n) + (cat ? '<span class="ct">'+esc(cat)+'</span>' : '') : '<span class="ph">'+esc(n)+'</span>'; };
-        return '<div class="nxi'+(m.today?' today':'')+'"><div class="w">'+when+'Αγ. '+esc(m.no)+' · '+esc(m.rd)+(m.table ? ' · Τραπ. '+esc(m.table) : '')+'</div>' +
+        return '<div class="nxi'+(m.today?' today':'')+(m.post?' post':'')+'"><div class="w">'+when+'Αγ. '+esc(m.no)+' · '+esc(m.rd)+(m.table ? ' · Τραπ. '+esc(m.table) : '')+'</div>' +
           '<div class="vs"><span>'+nm(m.a, m.ka, m.ca)+'</span><span class="x">vs</span><span class="r">'+nm(m.b, m.kb, m.cb)+'</span></div></div>';
       };
       board.innerHTML = '<div class="idle2"><div class="top"><img src="'+LOGO+'" alt=""><div><div class="t">'+esc((UPC && UPC.title) || '3-Cushion Chania')+'</div>' +
@@ -394,7 +395,8 @@
       { no:16, rd:'Γύρος 2', date:'Τρί 8/12', time:'18:00', table:'2', today:true, a:'ΜΑΡΚΟΥΛΑΚΗΣ Ν.', b:'ΚΩΝΣΤΑΝΤΙΝΙΔΗΣ Κ.', ka:true, kb:true, ca:'A+', cb:'' },
       { no:23, rd:'Ημιτελικά', date:'Πεμ 10/12', time:'19:00', table:'', a:'ΜΠΙΤΣΑΚΗΣ Δ.', b:'Νικητής Αγ. 14', ka:true, kb:false, ca:'C', cb:'' },
       { no:24, rd:'Ημιτελικά', date:'Πεμ 10/12', time:'20:30', table:'', a:'ΚΑΜΗΛΑΚΗΣ Σ.', b:'Νικητής Αγ. 16', ka:true, kb:false, ca:'A+', cb:'' },
-      { no:18, rd:'Ηττημένοι Γ1', date:'', time:'', table:'', a:'ΒΟΥΓΙΟΥΚΑΛΑΚΗΣ Α.', b:'ΣΤΑΥΛΑΣ Δ.', ka:true, kb:true, ca:'D', cb:'C' } ] };
+      { no:18, rd:'Ηττημένοι Γ1', date:'', time:'', table:'', a:'ΒΟΥΓΙΟΥΚΑΛΑΚΗΣ Α.', b:'ΣΤΑΥΛΑΣ Δ.', ka:true, kb:true, ca:'D', cb:'C' },
+      { no:9, rd:'Ηττημένοι Γ1', date:'Δευ 30/11', time:'19:00', table:'', post:true, a:'ΤΣΑΜΑΝΤΑΚΗΣ Μ.', b:'ΠΕΤΡΟΥΛΑΚΗΣ Κ.', ka:true, kb:true, ca:'', cb:'' } ] };
   }
   startApp();
   setInterval(function(){ readUpcoming(); if (lastKey.charAt(0) === 'I'){ var k = lastKey; lastKey = ''; poll(); } }, 10000);
