@@ -680,7 +680,18 @@ function uiAlert(msg){ uiConfirm(msg, null); }
 function alertErr(msg){ uiAlert(msg); }
 function showLoading(on){ document.getElementById('loading').classList.toggle('show', on); }
 
-function load(){ api('getData', [], function(d){ DATA = d; render(); loadContacts(); loadCats(); loadLive(openFromHash); doPing(); logVisitOnce(); }); }
+/* the last data seen is kept on the device, so the page shows the bracket instantly and then refreshes quietly */
+var DATA_KEY = 'tc_data_v1';
+function cacheData(d){ if (!IS_REMOTE) return; try { var j = JSON.stringify(d); if (j.length < 2500000) localStorage.setItem(DATA_KEY, j); } catch(e){} }
+function cachedData(){ if (!IS_REMOTE) return null; try { return JSON.parse(localStorage.getItem(DATA_KEY) || 'null'); } catch(e){ return null; } }
+function load(){
+  var c = cachedData(), fresh = function(d){ DATA = d; cacheData(d); render(); loadContacts(); loadCats(); loadLive(openFromHash); doPing(); logVisitOnce(); };
+  if (c){
+    try { DATA = c; render(); } catch(e){ DATA = null; c = null; }
+  }
+  if (c) api2('getData', [], fresh, function(){ api('getData', [], fresh); });
+  else api('getData', [], fresh);
+}
 function loadContacts(){ api('getContacts', [], function(c){ CONTACTS = c || []; if (DATA) render(); }, function(){}); }
 function loadCats(){ api('getCategories', [], function(c){ PCATS = c || []; if (DATA) render(); }, function(){}); }
 
@@ -1122,7 +1133,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.4';
+var APP_VER = 'v3.5';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -2600,7 +2611,7 @@ document.getElementById('tabs').addEventListener('click', function(e){
   if (TAB==='archive') loadArchive();
 });
 setInterval(function(){
-  if (!document.getElementById('ov').classList.contains('show') && !document.hidden && !ARCH_VIEW && !SB) api('getData',[],function(d){ DATA=d; render(); loadContacts(); loadLive(); });
+  if (!document.getElementById('ov').classList.contains('show') && !document.hidden && !ARCH_VIEW && !SB) api('getData',[],function(d){ DATA=d; cacheData(d); render(); loadContacts(); loadLive(); });
 }, 60000);
 
 /* ================================================================
