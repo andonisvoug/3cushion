@@ -305,7 +305,17 @@
   .sbsmall{background:none;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;color:var(--muted);cursor:pointer}
   .sbmsg{text-align:center;font-size:15px;padding:4px}
   .sbmsg b{color:var(--gold2)}
-  #sbSync{font-size:13px;min-width:18px;text-align:center}
+  .sync{display:inline-flex;align-items:center;gap:5px;font:600 11.5px system-ui,sans-serif;border-radius:999px;padding:3px 9px;border:1px solid;background:none;cursor:pointer;white-space:nowrap;color:inherit}
+  .sync i,.fresh i{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+  .sync.ok{border-color:rgba(63,208,138,.5);color:#3fd08a}.sync.ok i{background:#3fd08a}
+  .sync.busy{border-color:rgba(229,181,60,.6);color:var(--gold2)}.sync.busy i{background:var(--gold);animation:blink 1s infinite}
+  .sync.err{border-color:#e0483e;color:#fff;background:#b3261e}.sync.err i{background:#fff;animation:blink .8s infinite}
+  .syncbar{display:flex;align-items:center;gap:8px;background:#b3261e;color:#fff;border-radius:10px;padding:7px 10px;margin:4px 0 6px;font-size:13px;line-height:1.3}
+  .syncbar span{flex:1}.syncbar small{opacity:.85;font-size:11px}
+  .syncbar button{background:#fff;color:#b3261e;border:0;border-radius:8px;padding:9px 11px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+  .fresh{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--muted);margin:2px 0 4px;min-height:14px}
+  .fresh.ok i{background:#3fd08a}.fresh.wait{color:var(--gold2)}.fresh.wait i{background:var(--gold)}
+  .fresh.off{color:#fff;background:#b3261e;border-radius:8px;padding:5px 8px;font-weight:600}.fresh.off i{background:#fff;animation:blink .8s infinite}
   .hc.cat{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:0 4px}
   .catt{width:100%;border-collapse:collapse;font-size:13px}.catt th{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding:2px}.catt td{padding:3px 2px}.catt input,.catp select,#catNew{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 4px;font:inherit;color:inherit}.catt input{width:100%;box-sizing:border-box;text-align:center}#catNew{padding:7px 8px}.catt td:first-child input{text-align:left}
   .catp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-top:6px}.catp select{min-width:90px}
@@ -1112,7 +1122,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.3';
+var APP_VER = 'v3.4';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -1688,7 +1698,8 @@ var SPIN = null, SCORER = null;  // scorer PIN + name (separate from admin)
 try { SPIN = sessionStorage.getItem('tc_spin'); SCORER = sessionStorage.getItem('tc_sname'); } catch(e){}
 function LPIN(){ return SPIN || PIN; }
 function canScore(){ return !!(SPIN || ADMIN); }
-var LIVE_SYNC = {busy:false, pending:false};
+var LIVE_SYNC = {busy:false, pending:false, okSeq:0, failAt:0, sentAt:0, req:0, st:'ok', buzzed:false, timer:0};
+var VIEWF = {okAt:0, failAt:0, seen:{}};   // viewer freshness: last good poll, last failed poll, per match {seq, at}
 function lc(side){ return side==='A' ? 'a' : 'b'; }
 function other(side){ return side==='A' ? 'B' : 'A'; }
 function liveValid(id){
@@ -1698,13 +1709,13 @@ function liveValid(id){
 function liveIds(){ return DEF.map(function(m){ return m.id; }).filter(liveValid); }
 function loadLive(cb){
   api2('getLive', [], function(m){
-    LIVEMAP = m || {};
+    LIVEMAP = m || {}; noteSeen(LIVEMAP);
     if (SB && SB.mode==='view' && LIVEMAP[SB.id]) SB.S = LIVEMAP[SB.id];
     if (SB && SB.mode==='view' && !LIVEMAP[SB.id]) { closeSB(); }
     if (DATA) render();
     if (SB) renderSB();
     cb && cb();
-  });
+  }, function(){ VIEWF.failAt = Date.now(); paintFresh(); });
 }
 // quiet api (no loading pill) for frequent calls
 function api2(fn, args, ok, fail){
@@ -1932,7 +1943,7 @@ function ovOf(S){
     ta:g, tb:g, sa:sw[0], sb:sw[1], set: c ? c.n : 0, inn: c ? curInn(c) : 0, lim:limS(S),
     fr: isFrameS(S), tbk: !!(c && c.tbk), iw: T('InningsShort'), ba: ballOf(S,'A'), bb: ballOf(S,'B'),
     win: S.done ? pname(setsWon(S)[0] > setsWon(S)[1] ? +S.pA : +S.pB) : '',
-    hca: hcS(S,'A'), hcb: hcS(S,'B'), tv: tvStats(S), vid: matchVideo(S) || '', tm: ON('ShowTimers'),
+    hca: hcS(S,'A'), hcb: hcS(S,'B'), seq: +S.seq || 0, tv: tvStats(S), vid: matchVideo(S) || '', tm: ON('ShowTimers'),
     sc: (scOn(S) && S.sc && S.sc.t0 && c && !c.tie && !c.tbWait) ? { r: Math.round(scRem(S)*10)/10, run: !S.sc.paused, len: +S.scLen, ea: scLeft(S,'A'), eb: scLeft(S,'B'), n: S.sc.n||0 } : null,
     act: on ? c.active : '', run: on ? (c.run||0) : 0, fin: !!(c && c.fin), done: !!S.done,
     prev: isFrameS(S) ? [] : (S.sets||[]).map(function(x){ return (x.a+hcS(S,'A'))+'–'+(x.b+hcS(S,'B')); }),
@@ -1943,25 +1954,99 @@ function liveJson(S){   // what is stored online: the full state, but only as mu
   do { var c = {}; for (var k in S) if (k !== 'hist') c[k] = S[k]; c.hist = (S.hist||[]).slice(-keep); j = JSON.stringify(c); keep--; } while (j.length > 20000 && keep >= 0);
   return j;
 }
-function syncLive(){
-  if (SB && SB.mode==='score'){ try { SB.S.ov = ovOf(SB.S); } catch(e){} LIVE_SYNC.last = { id: SB.id, json: liveJson(SB.S) }; }
-  if (!LIVE_SYNC.last) return;
-  if (LIVE_SYNC.busy){ LIVE_SYNC.pending = true; return; }
-  LIVE_SYNC.busy = true; setSyncLabel('⏳');
+function syncLive(){   // called after every change by the scorer: number it and send it
+  if (SB && SB.mode==='score'){
+    if (LIVE_SYNC.okId !== SB.id){ LIVE_SYNC.okId = SB.id; LIVE_SYNC.okSeq = +SB.S.seq || 0; LIVE_SYNC.failAt = 0; }
+    SB.S.seq = (+SB.S.seq || 0) + 1;
+    try { SB.S.ov = ovOf(SB.S); } catch(e){}
+    LIVE_SYNC.last = { id: SB.id, json: liveJson(SB.S), seq: SB.S.seq };
+  }
+  pushLive();
+}
+function pushLive(force){   // sends the newest state; queued changes travel together, nothing is lost
   var job = LIVE_SYNC.last;
+  if (!job) return;
+  if (LIVE_SYNC.busy && !force){ LIVE_SYNC.pending = true; return; }
+  clearTimeout(LIVE_SYNC.timer);
+  var my = ++LIVE_SYNC.req;
+  LIVE_SYNC.busy = true; LIVE_SYNC.sentAt = Date.now(); setSync(LIVE_SYNC.failAt ? 'err' : 'busy');
   api2('setLive', [LPIN(), job.id, job.json], function(res){
-    LIVE_SYNC.busy = false;
+    if (my !== LIVE_SYNC.req) return;            // an older request answered late: ignore
+    LIVE_SYNC.busy = false; LIVE_SYNC.pending = false;
+    LIVE_SYNC.okSeq = Math.max(LIVE_SYNC.okSeq, job.seq || 0);
+    var wasDown = !!LIVE_SYNC.failAt; LIVE_SYNC.failAt = 0; LIVE_SYNC.buzzed = false;
     LIVEMAP[job.id] = JSON.parse(job.json); if (res){ LIVEMAP[job.id].by = res.by; LIVEMAP[job.id].upd = res.upd; }
-    if (LIVE_SYNC.pending || LIVE_SYNC.last !== job){ LIVE_SYNC.pending = false; if (LIVE_SYNC.last !== job) syncLive(); else setSyncLabel('✓'); }
-    else setSyncLabel('✓');
+    if (LIVE_SYNC.last && LIVE_SYNC.last !== job) pushLive();
+    else { setSync('ok'); if (force || wasDown) toast('✅ Αποθηκεύτηκε (#'+(job.seq||0)+')'); }
     if (!SB && DATA) render();
   }, function(e){
-    LIVE_SYNC.busy = false; setSyncLabel('⚠️');
-    toast('Δεν αποθηκεύτηκε (σύνδεση;) — ξαναδοκιμάζει…');
-    setTimeout(function(){ if (LIVE_SYNC.last === job) { LIVE_SYNC.busy=false; syncLive(); } }, 3000);
+    if (my !== LIVE_SYNC.req) return;
+    syncFailed(force);
   });
 }
-function setSyncLabel(t){ var e = document.getElementById('sbSync'); if (e) e.textContent = t; }
+function syncFailed(force){
+  LIVE_SYNC.busy = false;
+  if (!LIVE_SYNC.failAt) LIVE_SYNC.failAt = Date.now();
+  setSync('err');
+  if (force) toast('⚠️ Δεν αποθηκεύτηκε — ελέγξτε τη σύνδεση');
+  clearTimeout(LIVE_SYNC.timer);
+  LIVE_SYNC.timer = setTimeout(function(){ if (LIVE_SYNC.last && !LIVE_SYNC.busy) pushLive(); }, 4000);   // keeps trying by itself
+}
+function syncUnsent(){ var j = LIVE_SYNC.last; return (j && j.id === LIVE_SYNC.okId) ? Math.max(0, (j.seq||0) - LIVE_SYNC.okSeq) : 0; }
+function syncWatch(){   // every second: a request hanging on a weak signal counts as failed after 12″; buzz once after 10″ down
+  if (LIVE_SYNC.busy && Date.now() - LIVE_SYNC.sentAt > 12000){ LIVE_SYNC.req++; syncFailed(false); }
+  if (LIVE_SYNC.failAt && !LIVE_SYNC.buzzed && Date.now() - LIVE_SYNC.failAt > 10000){
+    LIVE_SYNC.buzzed = true; try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e){}
+  }
+  paintSync();
+}
+function setSync(st){ LIVE_SYNC.st = st; paintSync(); }
+function setSyncLabel(t){ setSync(t==='✓' ? 'ok' : (t==='⏳' ? 'busy' : 'err')); }
+function syncChip(){
+  var st = LIVE_SYNC.st, n = syncUnsent(), seq = (SB && SB.S && SB.S.seq) || 0;
+  if (st==='err' && !n) st = 'ok';
+  var t = st==='ok' ? '✓ Αποθηκεύτηκε' : (st==='busy' ? '⏳ Αποστολή…' : '⚠️ Δεν στάλθηκε');
+  return { cls: st, html: '<i></i>'+t+(seq ? ' <b>#'+seq+'</b>' : '') };
+}
+function paintSync(){
+  var e = document.getElementById('sbSync'); if (!e) return;
+  var c = syncChip(); e.className = 'sync '+c.cls; e.innerHTML = c.html;
+  var bar = document.getElementById('sbSyncBar'); if (!bar) return;
+  var n = syncUnsent();
+  if (c.cls==='err' && n){
+    var secs = Math.round((Date.now() - LIVE_SYNC.failAt)/1000);
+    bar.style.display = '';
+    bar.querySelector('span').innerHTML = '🔴 Δεν στάλθηκε'+(n>1 ? ' · <b>'+n+'</b> αλλαγές σε αναμονή' : ' η τελευταία αλλαγή')+(secs>=5 ? ' · '+secs+'″' : '')+'<br><small>Ξαναδοκιμάζει μόνο του — το σκορ δεν χάνεται</small>';
+  } else bar.style.display = 'none';
+}
+setInterval(syncWatch, 1000);
+window.addEventListener('online', function(){ if (syncUnsent() && !LIVE_SYNC.busy) pushLive(); });
+window.addEventListener('beforeunload', function(ev){ if (syncUnsent()){ ev.preventDefault(); ev.returnValue = ''; } });
+
+/* viewers: how fresh is what they see */
+function agoTxt(sec){ sec = Math.max(0, Math.round(sec)); return sec < 60 ? sec+'″' : (sec < 3600 ? Math.floor(sec/60)+'′' : Math.floor(sec/3600)+'ω'); }
+function hhmm(t){ var d = new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function noteSeen(m){
+  var now = Date.now(); VIEWF.okAt = now;
+  Object.keys(m || {}).forEach(function(id){
+    var st = m[id] || {}, k = (st.seq || 0)+'/'+(st.upd || 0), v = VIEWF.seen[id];
+    if (!v || v.k !== k) VIEWF.seen[id] = { k:k, at:now, seq: st.seq || 0 };
+  });
+}
+function freshInfo(id, S){   // {cls:'ok'|'wait'|'off', txt}
+  var now = Date.now(), v = VIEWF.seen[id];
+  if (VIEWF.failAt > VIEWF.okAt && now - VIEWF.okAt > 15000)
+    return { cls:'off', txt:'Χωρίς σύνδεση · τελευταία ενημέρωση '+hhmm(v ? v.at : VIEWF.okAt) };
+  if (!v) return { cls:'ok', txt:'' };
+  var age = (now - v.at)/1000, playing = S && S.cur && !S.done;
+  if (playing && age > 120) return { cls:'wait', txt:'Αναμονή σκόρερ · τελευταία αλλαγή πριν '+agoTxt(age) };
+  return { cls:'ok', txt:'Ενημέρωση πριν '+agoTxt(age)+(v.seq ? ' · #'+v.seq : '') };
+}
+function paintFresh(){
+  var e = document.getElementById('sbFresh'); if (!e || !SB || SB.mode !== 'view') return;
+  var f = freshInfo(SB.id, SB.S); e.className = 'fresh '+f.cls; e.innerHTML = '<i></i>'+esc(f.txt);
+}
+setInterval(paintFresh, 1000);
 
 /* ---- open / close ---- */
 function startLive(id){
@@ -2023,8 +2108,10 @@ function renderSB(){
     '</div>';
   }
   var head = '<div class="sbh"><span class="livedot"></span><b>LIVE</b><span>'+esc(T('MatchWord'))+' '+o.def.no+' · '+esc(roundName(o.def))+'</span>' +
-    (scoring ? '<span id="sbSync" title="Συγχρονισμός">✓</span>' : '<span style="font-size:11px;color:var(--muted)">'+(S.by?esc(S.by):'')+'</span>') +
+    (scoring ? '<button type="button" id="sbSync" class="sync '+syncChip().cls+'" title="Πατήστε για αποθήκευση τώρα">'+syncChip().html+'</button>' : '<span style="font-size:11px;color:var(--muted)">'+(S.by?esc(S.by):'')+'</span>') +
     '<button class="sbx" id="sbClose">✕</button></div>';
+  if (scoring) head += '<div id="sbSyncBar" class="syncbar" style="display:none"><span></span><button type="button" id="sbSaveNow">💾 Αποθήκευση τώρα</button></div>';
+  else head += '<div id="sbFresh" class="fresh ok"><i></i></div>';
   var info = '<div class="sbinfo">' + (c ? (FR ? 'Αγώνας στους <b>'+goalOf(S,c)+'</b>'+(c.tbk?' (παράταση)':'') : 'Σετ <b>'+c.n+'</b> των '+goalOf(S,c))+' · '+esc(T('Innings'))+' <b>'+curInn(c)+'</b>'+(limS(S)?'/'+limS(S):'') : (S.done ? '<b>Τέλος αγώνα</b>' : (FR ? 'Έναρξη αγώνα στους '+goalOf(S,null) : 'Ανάμεσα στα σετ'))) +
     (FR ? '' : ' · Σετ <b>'+sw[0]+'–'+sw[1]+'</b>') + '</div>' + (S.t0 && ON('ShowTimers') ? '<div class="sbclock" id="sbClock">'+clockText(S)+'</div>' : '');
   var hist = (S.sets||[]).map(function(x,i){ return '<span>'+(FR?'Τελικό':'Σετ '+(i+1))+': <b>'+(x.a+hcS(S,'A'))+'–'+(x.b+hcS(S,'B'))+'</b> ('+x.inn+(x.sec?' · ⏱ '+fmtDur(x.sec):'')+')</span>'; }).join('');
@@ -2073,12 +2160,17 @@ function renderSB(){
   el.innerHTML = '<div class="sbwrap'+(ctl.indexOf('id="shot"')>=0?' hs':'')+'">'+head+info+body+'<div class="sbctl">'+ctl+'</div></div>';
   var lgw = el.querySelector('.lgw'); if (lgw) lgw.scrollLeft = lgw.scrollWidth;
 
+  paintSync(); paintFresh();
   document.getElementById('sbClose').onclick = function(){
-    if (scoring && !S.done && (S.cur || (S.sets||[]).length)) uiConfirm('Κλείσιμο πίνακα;\nΟ αγώνας παραμένει LIVE — συνεχίζετε ανοίγοντάς τον ξανά.', closeSB, 'Κλείσιμο');
+    var un = syncUnsent(), warn = un ? '\n\n⚠️ '+un+' αλλαγ'+(un>1?'ές':'ή')+' δεν έχ'+(un>1?'ουν':'ει')+' σταλεί ακόμη — συνεχίζει να προσπαθεί, μην κλείσετε την εφαρμογή.' : '';
+    if (scoring && !S.done && (S.cur || (S.sets||[]).length)) uiConfirm('Κλείσιμο πίνακα;\nΟ αγώνας παραμένει LIVE — συνεχίζετε ανοίγοντάς τον ξανά.'+warn, closeSB, 'Κλείσιμο');
     else if (scoring && !S.cur && !(S.sets||[]).length && !S.done){ closeSB(); }
     else closeSB();
   };
   if (!scoring) return;
+  var b0, manual = function(){ if (LIVE_SYNC.okId !== SB.id){ LIVE_SYNC.okId = SB.id; LIVE_SYNC.okSeq = +SB.S.seq || 0; } if (!LIVE_SYNC.last && SB && SB.mode==='score'){ SB.S.ov = ovOf(SB.S); LIVE_SYNC.last = { id:SB.id, json:liveJson(SB.S), seq:+SB.S.seq||0 }; } LIVE_SYNC.req++; pushLive(true); };
+  if ((b0 = document.getElementById('sbSync'))) b0.onclick = manual;
+  if ((b0 = document.getElementById('sbSaveNow'))) b0.onclick = manual;
   function act(fn){ return function(){ fn(); scReset(S); renderSB(); syncLive(); scTick(); }; }
   function act2(fn){ return function(){ fn(); renderSB(); syncLive(); scTick(); }; }
   var b;
@@ -2098,7 +2190,7 @@ function renderSB(){
   });
   if ((b = document.getElementById('sbStop'))) b.onclick = function(){
     uiConfirm('Τερματισμός live χωρίς αποθήκευση;\nΤο σκορ θα χαθεί.', function(){
-      LIVE_SYNC.last = null; LIVE_SYNC.pending = false;
+      LIVE_SYNC.last = null; LIVE_SYNC.pending = false; LIVE_SYNC.failAt = 0; LIVE_SYNC.req++; LIVE_SYNC.busy = false; LIVE_SYNC.st = 'ok';
       api('endLive',[LPIN(), SB.id], function(m){ LIVEMAP = m || {}; closeSB(); });
     }, 'Τερματισμός', true);
   };
@@ -2214,7 +2306,7 @@ function saveLiveResult(){
   (S.sets||[]).forEach(function(x, i){ if (i < 3) rec['S'+(i+1)+'L'] = (x.la && x.lb && logSum(x.la)===x.a && logSum(x.lb)===x.b) ? x.la.join('.')+'|'+x.lb.join('.') : ''; });
   rec.Winner = sw[0] > sw[1] ? 'A' : 'B';
   rec.PlayerA = String(o.pA); rec.PlayerB = String(o.pB);
-  LIVE_SYNC.last = null; LIVE_SYNC.pending = false;
+  LIVE_SYNC.last = null; LIVE_SYNC.pending = false; LIVE_SYNC.failAt = 0; LIVE_SYNC.req++; LIVE_SYNC.busy = false; LIVE_SYNC.st = 'ok';
   api('finishLive', [LPIN(), id, rec], function(dd){
     DATA = dd; delete LIVEMAP[id];
     loadLive(); closeSB(); toast('✅ Το αποτέλεσμα αποθηκεύτηκε');

@@ -156,6 +156,11 @@
   .nxq b{color:var(--text);font-size:1.6rem}
   #fs{position:fixed;right:14px;bottom:14px;z-index:9;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 14px;font:600 15px system-ui;cursor:pointer;transition:opacity .4s}
   body.nocur #fs{opacity:0;pointer-events:none}
+  #fr{position:absolute;right:1.8rem;top:5.25rem;z-index:6;display:flex;align-items:center;gap:.45rem;font-size:.9rem;line-height:1.1rem;color:var(--dim);pointer-events:none;white-space:nowrap}
+  #fr i{width:.7rem;height:.7rem;border-radius:50%;background:var(--green);flex:none}
+  #fr.wait,#fr.off{right:17rem;top:1.55rem;padding:.45rem 1.2rem;border-radius:.7rem;font-size:1.5rem;line-height:2rem;font-weight:700}
+  #fr.wait{color:#1a1400;background:var(--gold2)}#fr.wait i{background:#8a6400;width:1rem;height:1rem}
+  #fr.off{color:#fff;background:rgba(200,30,30,.95)}#fr.off i{background:#fff;width:1rem;height:1rem;animation:bl .8s infinite}
   #msg{position:fixed;left:10px;bottom:10px;z-index:9;font:13px system-ui;color:#fff;padding:5px 9px;border-radius:6px;display:none}
 </style>
 </head>
@@ -173,7 +178,7 @@
   var EVERY = 2500, ROTATE = 20000, WIN_HOLD = 90000;
   var q = {}; location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function(_, k, v){ q[k] = decodeURIComponent(v); });
   var stage = document.getElementById('stage'), msg = document.getElementById('msg');
-  stage.innerHTML = '<div id="board"></div><div id="vid"></div>';
+  stage.innerHTML = '<div id="board"></div><div id="vid"></div><div id="fr"></div>';
   var board = document.getElementById('board'), vidBox = document.getElementById('vid'), vb = document.getElementById('vb');
   /* ---- video (YouTube live) ---- */
   var CHANNEL = q.ch || 'UCucBSQXGArDB7wueSeQ6yog';      // 3 Cushion Chania
@@ -417,6 +422,7 @@
   function got(d){
     if (!q.debug) msg.style.display = 'none';
     var p = pick(d && d.live), o = p.o;
+    FR.okAt = Date.now(); FR.downAt = 0; FR.o = o; FR.age = (o && d.now && o.upd) ? Math.max(0, (d.now - o.upd)/1000) : 0; paintFr();
     if (o){
       var lag = (d.now && o.upd) ? Math.max(0, (d.now - o.upd)/1000) : 0;
       TK = { sel: o.run1 ? (o.sel||0) + lag : (o.sel||0), mel: (o.mel||0) + (o.done ? 0 : lag), run: !!o.run1 && !o.done, done: !!o.done, at: Date.now(),
@@ -430,6 +436,22 @@
     lastKey = key;
     if (show==='L') drawLive(o, p.multi); else if (show==='W') drawWinner(obj); else drawIdle();
   }
+
+  /* ---- freshness dot (bottom right): green = up to date, amber = scorer quiet, red = no connection ---- */
+  var FR = { okAt:0, failAt:0, o:null, age:0 }, frEl = document.getElementById('fr');
+  function ago(s){ s = Math.max(0, Math.round(s)); return s < 60 ? s+'″' : (s < 3600 ? Math.floor(s/60)+'′' : Math.floor(s/3600)+'ω'); }
+  function hm(t){ var x = new Date(t); return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2); }
+  function paintFr(){
+    var now = Date.now(), o = FR.o, cls = '', t = '';
+    if (FR.downAt && now - FR.downAt > 10000) { cls = 'off'; t = 'Χωρίς σύνδεση' + (FR.okAt ? ' · τελευταία ' + hm(FR.okAt - FR.age*1000) : ''); }
+    else if (o && !o.done){
+      var age = FR.age + (now - FR.okAt)/1000;
+      if (age > 120 && o.set) { cls = 'wait'; t = 'Αναμονή σκόρερ · τελευταία αλλαγή πριν ' + ago(age); }
+      else t = (o.seq ? '#'+o.seq+' · ' : '') + 'πριν ' + ago(age);
+    }
+    frEl.className = cls; frEl.innerHTML = '<i></i>' + t; frEl.style.display = (FR.okAt || cls) ? '' : 'none';
+  }
+  setInterval(paintFr, 1000);
 
   /* ---- polling the app (same feed as the YouTube overlay) ---- */
   var cbn = 0, mode = '', fails = 0;
@@ -447,11 +469,11 @@
     document.head.appendChild(s);
   }
   function viaFetch(u){
-    if (!window.fetch){ fails++; return status('no fetch ('+fails+')'); }
+    if (!window.fetch){ fails++; FR.failAt = Date.now(); if (!FR.downAt) FR.downAt = FR.failAt; return status('no fetch ('+fails+')'); }
     fetch(u, { method:'GET', redirect:'follow', cache:'no-store' })
       .then(function(r){ if (!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
       .then(function(t){ mode = 'fetch'; status('OK (fetch)', true); got(JSON.parse(t)); })
-      .catch(function(e){ fails++; mode = ''; status('no connection: '+(e && e.message || e)+' ('+fails+')'); });
+      .catch(function(e){ fails++; mode = ''; FR.failAt = Date.now(); if (!FR.downAt) FR.downAt = FR.failAt; paintFr(); status('no connection: '+(e && e.message || e)+' ('+fails+')'); });
   }
   function status(t, ok){
     if (!q.debug) return;
