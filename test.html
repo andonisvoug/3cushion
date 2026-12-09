@@ -493,31 +493,50 @@
 /* ================================================================
    Bracket definition — 16 players, double elimination, GF reset
    ================================================================ */
-var SEED_ORDER = [[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[15,16]]; // same as the club board (lines 1-16)
 var DEF = [];      // ordered list (resolution order)
 var BY_ID = {};
+var NSZ = 0;       // bracket size now built: 16 or 32
 function M(id, br, round, a, b, no){ var m={id:id,br:br,round:round,a:a,b:b,no:no}; DEF.push(m); BY_ID[id]=m; }
-(function build(){
-  var no = {};
-  var playOrder = ['W1-1','W1-2','W1-3','W1-4','W1-5','W1-6','W1-7','W1-8',
+function bSize(){ return (DATA && DATA.players && DATA.players.length > 16) ? 32 : 16; }
+function KW(){ return NSZ === 32 ? 5 : 4; }                 // winners rounds
+function KL(){ return 2 * (KW() - 1); }                     // losers rounds
+function nW(r){ return NSZ / Math.pow(2, r); }              // matches in winners round r
+function nL(r){ return NSZ / Math.pow(2, Math.ceil(r/2) + 1); }   // matches in losers round r
+function LF(){ return 'L' + KL() + '-1'; }                  // losers final
+function WF(){ return 'W' + KW() + '-1'; }                  // winners final
+function buildDef(N){
+  if (NSZ === N) return;
+  NSZ = N; DEF = []; BY_ID = {};
+  var no = {}, order, i, r, k, KWn = KW(), KLn = KL();
+  if (N === 16) order = ['W1-1','W1-2','W1-3','W1-4','W1-5','W1-6','W1-7','W1-8',
                    'L1-1','L1-2','L1-3','L1-4','W2-1','W2-2','W2-3','W2-4',
                    'L2-1','L2-2','L2-3','L2-4','L3-1','L3-2','W3-1','W3-2',
                    'L4-1','L4-2','L5-1','W4-1','L6-1','GF-1','GF-2'];
-  playOrder.forEach(function(id,i){ no[id]=i+1; });
-  var i;
-  for(i=1;i<=8;i++) M('W1-'+i,'W',1,{s:SEED_ORDER[i-1][0]},{s:SEED_ORDER[i-1][1]},no['W1-'+i]);
-  for(i=1;i<=4;i++) M('W2-'+i,'W',2,{w:'W1-'+(2*i-1)},{w:'W1-'+(2*i)},no['W2-'+i]);
-  for(i=1;i<=2;i++) M('W3-'+i,'W',3,{w:'W2-'+(2*i-1)},{w:'W2-'+(2*i)},no['W3-'+i]);
-  M('W4-1','W',4,{w:'W3-1'},{w:'W3-2'},no['W4-1']);
-  for(i=1;i<=4;i++) M('L1-'+i,'L',1,{l:'W1-'+(2*i-1)},{l:'W1-'+(2*i)},no['L1-'+i]);
-  for(i=1;i<=4;i++) M('L2-'+i,'L',2,{w:'L1-'+i},{l:'W2-'+(5-i)},no['L2-'+i]);      // crossed drop
-  for(i=1;i<=2;i++) M('L3-'+i,'L',3,{w:'L2-'+(2*i-1)},{w:'L2-'+(2*i)},no['L3-'+i]);
-  for(i=1;i<=2;i++) M('L4-'+i,'L',4,{w:'L3-'+i},{l:'W3-'+i},no['L4-'+i]);          // opposite-half drop (L3-k came from W3-(3-k) side)
-  M('L5-1','L',5,{w:'L4-1'},{w:'L4-2'},no['L5-1']);
-  M('L6-1','L',6,{w:'L5-1'},{l:'W4-1'},no['L6-1']);
-  M('GF-1','F',1,{w:'W4-1'},{w:'L6-1'},no['GF-1']);
+  else {   // same rhythm as 16: W1, L1, W2, L2, L3, W3, L4, L5, W4, L6, L7, W5, L8, final
+    order = [];
+    var add = function(p, n){ for (var j = 1; j <= n; j++) order.push(p + '-' + j); };
+    add('W1',16); add('L1',8); add('W2',8); add('L2',8); add('L3',4); add('W3',4); add('L4',4); add('L5',2); add('W4',2); add('L6',2); add('L7',1); add('W5',1); add('L8',1);
+    order.push('GF-1','GF-2');
+  }
+  order.forEach(function(id,i){ no[id]=i+1; });
+  for (i = 1; i <= N/2; i++) M('W1-'+i,'W',1,{s:2*i-1},{s:2*i},no['W1-'+i]);   // same as the club board: lines 1-2, 3-4, …
+  for (r = 2; r <= KWn; r++) for (i = 1; i <= nW(r); i++) M('W'+r+'-'+i,'W',r,{w:'W'+(r-1)+'-'+(2*i-1)},{w:'W'+(r-1)+'-'+(2*i)},no['W'+r+'-'+i]);
+  for (i = 1; i <= nL(1); i++) M('L1-'+i,'L',1,{l:'W1-'+(2*i-1)},{l:'W1-'+(2*i)},no['L1-'+i]);
+  // where the losers of each winners round drop in: crossed so that players don't meet again too early
+  var cross16 = [null, function(i,n){ return n+1-i; }, function(i){ return i; }, function(i){ return i; }];
+  var half = function(i,n){ return n > 1 ? ((i + n/2 - 1) % n) + 1 : 1; }, rev = function(i,n){ return n+1-i; }, id = function(i){ return i; };
+  var cross32 = [null, rev, half, rev, id];
+  for (r = 2; r <= KLn; r++){
+    var n = nL(r);
+    for (i = 1; i <= n; i++){
+      if (r % 2 === 0){ var wr = r/2 + 1, f = (N === 16 ? cross16 : cross32)[wr-1]; M('L'+r+'-'+i,'L',r,{w:'L'+(r-1)+'-'+i},{l:'W'+wr+'-'+f(i,n)},no['L'+r+'-'+i]); }
+      else M('L'+r+'-'+i,'L',r,{w:'L'+(r-1)+'-'+(2*i-1)},{w:'L'+(r-1)+'-'+(2*i)},no['L'+r+'-'+i]);
+    }
+  }
+  M('GF-1','F',1,{w:WF()},{w:LF()},no['GF-1']);
   M('GF-2','F',2,{gf:'A'},{gf:'B'},no['GF-2']);
-})();
+}
+buildDef(16);
 
 var DEFAULTS = {
   Title:'3-Cushion Chania',
@@ -531,7 +550,7 @@ var DEFAULTS = {
   Upcoming:'Επόμενοι αγώνες', PlayingNow:'🔴 Παίζονται τώρα', Standings:'Τελική κατάταξη', StatsTitle:'Στατιστικά',
   ArchiveList:'Προηγούμενα τουρνουά', AllTime:'Συνολικά στατιστικά — όλα τα τουρνουά',
   RecordT:'🔥 Μεγαλύτερη στεκιά τουρνουά', HlAvg:'📈 Καλύτερος Γ.Μ.Ο.', HlMatch:'⭐ Καλύτερος αγώνας', HlSet:'⚡ Ταχύτερο σετ', HlComeback:'🔄 Ανατροπές', HlUnbeaten:'🛡️ Αήττητοι', RecordAll:'🔥 Ρεκόρ σερί όλων των τουρνουά',
-  R_W1:'Γύρος 1', R_W2:'Γύρος 2', R_W3:'Ημιτελικά', R_W4:'Τελικός Νικητών',
+  R_W1:'Γύρος 1', R_W2:'Γύρος 2', R_WQ:'Προημιτελικά', R_W3:'Ημιτελικά', R_W4:'Τελικός Νικητών', R_L5x:'Γύρος Η5', R_L6x:'Γύρος Η6',
   R_L1:'Γύρος Η1', R_L2:'Γύρος Η2', R_L3:'Γύρος Η3', R_L4:'Γύρος Η4', R_L5:'Ημιτελικός Ηττ.', R_L6:'Τελικός Ηττημένων',
   R_F1:'Μεγάλος Τελικός', R_F2:'Τελικός (Reset)',
   LiveBanner:'ΖΩΝΤΑΝΑ ΤΩΡΑ', LiveBannerVideo:'Live on YouTube', ScoreBtn:'🎯 Σκορ', AdminBtn:'🔒 Διαχείριση', AdminOnBtn:'🔓 Διαχειριστής',
@@ -550,8 +569,8 @@ var SETTINGS_FORM = [
   ['🎱 Κανόνες αγώνα',[['MatchFmt','Μορφή αγώνα','select',[['s15','3 σετ των 15 (2 νικηφόρα)'],['m30','Ένας αγώνας στους 30'],['m40','Ένας αγώνας στους 40']]],['BreakBall','Μπάλα αυτού που σπάει','select',[['w','⚪ Λευκή (ο αντίπαλος κίτρινη)'],['y','🟡 Κίτρινη (ο αντίπαλος λευκή)']]],['HcOn','Handicap με κατηγορίες (αβάντζο πόντων — βλ. 🏷️ Κατηγορίες)','toggle'],['LastShot','Σετ των 15: όταν φτάσει πρώτος αυτός που έσπασε, ο αντίπαλος παίζει την τελευταία του στεκιά','toggle'],['InningsLimit','Όριο στεκιών στα σετ των 15 (0 = χωρίς όριο · οι αγώνες στους 30/40 δεν έχουν όριο)','number',[0,200]],['ShotClock','⏱ Χρόνος βολής (shot clock)','select',[['0','Όχι'],['30','30 δευτ.'],['40','40 δευτ.'],['50','50 δευτ.'],['60','60 δευτ.']]],['ShotExt','⏱ Παρατάσεις χρόνου (time-out) ανά παίκτη ανά αγώνα','select',[['0','Καμία'],['1','1'],['2','2'],['3','3']]],['ShotSound','⏱ Ήχος στον σκόρερ (μπιπ στα 10″ και 5″–0)','toggle']]],
   ['🗂️ Καρτέλες',[['TabBracket','Καρτέλα 1'],['TabSchedule','Καρτέλα 2'],['TabResults','Καρτέλα 3'],['TabPlayers','Καρτέλα 4'],['TabArchive','Καρτέλα 5']]],
   ['🏷️ Τίτλοι ενοτήτων',[['SecW','Πλαίσιο νικητών'],['SecL','Πλαίσιο ηττημένων'],['SecF','Τελικός'],['PlayingNow','Παίζονται τώρα'],['Upcoming','Επόμενοι αγώνες'],['Standings','Τελική κατάταξη'],['StatsTitle','Στατιστικά'],['ArchiveList','Προηγούμενα τουρνουά'],['AllTime','Συνολικά στατιστικά'],['RecordT','Ρεκόρ τουρνουά'],['HlAvg','Highlight: καλύτερος Γ.Μ.Ο.'],['HlMatch','Highlight: καλύτερος αγώνας'],['HlSet','Highlight: ταχύτερο σετ'],['HlComeback','Highlight: ανατροπές'],['HlUnbeaten','Highlight: αήττητοι'],['RecordAll','Ρεκόρ όλων των τουρνουά']]],
-  ['🔢 Γύροι — Πλαίσιο Νικητών',[['R_W1','Γύρος 1'],['R_W2','Γύρος 2'],['R_W3','Γύρος 3'],['R_W4','Γύρος 4']]],
-  ['🔢 Γύροι — Πλαίσιο Ηττημένων',[['R_L1','Γύρος Η1'],['R_L2','Γύρος Η2'],['R_L3','Γύρος Η3'],['R_L4','Γύρος Η4'],['R_L5','Γύρος Η5'],['R_L6','Γύρος Η6']]],
+  ['🔢 Γύροι — Πλαίσιο Νικητών',[['R_W1','Γύρος 1'],['R_W2','Γύρος 2'],['R_WQ','Προημιτελικά (μόνο στα 32)'],['R_W3','Ημιτελικά'],['R_W4','Τελικός νικητών']]],
+  ['🔢 Γύροι — Πλαίσιο Ηττημένων',[['R_L1','Γύρος Η1'],['R_L2','Γύρος Η2'],['R_L3','Γύρος Η3'],['R_L4','Γύρος Η4'],['R_L5x','Γύρος Η5 (μόνο στα 32)'],['R_L6x','Γύρος Η6 (μόνο στα 32)'],['R_L5','Ημιτελικός ηττημένων'],['R_L6','Τελικός ηττημένων']]],
   ['🏆 Τελικοί',[['R_F1','Μεγάλος τελικός'],['R_F2','Τελικός reset']]],
   ['🎥 Live video',[['VideoLink','Link LIVE βίντεο (π.χ. youtube.com/@κανάλι/live) — κενό = χωρίς κουμπί'],['VideoBtn','Κείμενο κουμπιού όταν ΔΕΝ υπάρχει live (ανοίγει το κανάλι)'],['VideoChannel','Link καναλιού YouTube (όταν δεν υπάρχει live) — κενό = αυτόματα, το link live χωρίς το /live'],['VideoLiveBtn','Κείμενο κουμπιού όταν παίζεται αγώνας LIVE'],['FlashVideoBtn','Μεγάλο κουμπί που αναβοσβήνει όταν υπάρχει LIVE αγώνας','toggle'],['VideoDefaultOn','Νέος live αγώνας: ξεκινά «με βίντεο» (ο σκόρερ μπορεί να το αλλάξει)','toggle'],['ShowVideoBtn','Κουμπί βίντεο στην αρχική οθόνη','toggle']]],
   ['📣 Ειδοποίηση Viber',[['AppLink','Link της σελίδας (το /exec link που μοιράζετε στο Viber)'],['ViberMsg','Μήνυμα έναρξης αγώνα — {title} {match} {round} {table} {A} {B} {link} {video}','area']]],
@@ -669,7 +688,13 @@ function T(k){
   if (k==='Subtitle' && !s.Subtitle && s.Format) return 'Διπλού αποκλεισμού · ' + s.Format;
   return (s[k] != null && String(s[k]).trim() !== '') ? String(s[k]) : (DEFAULTS[k] || '');
 }
-function roundName(m){ return T('R_'+m.br+m.round); }
+function rKey(br, r){   // settings key of a round's name; a 32 bracket has extra rounds with their own names
+  if (br === 'F') return 'R_F' + r;
+  if (NSZ !== 32) return 'R_' + br + r;
+  if (br === 'W') return ['','R_W1','R_W2','R_WQ','R_W3','R_W4'][r];
+  return ['','R_L1','R_L2','R_L3','R_L4','R_L5x','R_L6x','R_L5','R_L6'][r];
+}
+function roundName(m){ return T(rKey(m.br, m.round)); }
 function isByeSeed(seed){
   if (!seed || !DATA) return false;
   var n = String(DATA.players[seed-1].name||'').trim().toUpperCase().replace(/Β/g,'B').replace(/Υ/g,'Y').replace(/Ε/g,'E');
@@ -749,9 +774,10 @@ function loadCats(){ api('getCategories', [], function(c){ PCATS = c || []; if (
 function setsOf(r){
   var a=0,b=0; for(var s=1;s<=3;s++){ if(r['S'+s+'W']==='A')a++; else if(r['S'+s+'W']==='B')b++; } return [a,b];
 }
-function wdMap(){ var o = {}; String((DATA && DATA.settings && DATA.settings.Withdrawn) || '').split(',').forEach(function(x){ x = +x; if (x >= 1 && x <= 16) o[x] = true; }); return o; }
+function wdMap(){ var o = {}; String((DATA && DATA.settings && DATA.settings.Withdrawn) || '').split(',').forEach(function(x){ x = +x; if (x >= 1 && x <= NSZ) o[x] = true; }); return o; }
 function isWd(seed){ return !!(seed && wdMap()[seed]); }
 function resolve(){
+  buildDef(bSize());
   R = {};
   var WD = wdMap();
   DEF.forEach(function(m){
@@ -793,12 +819,12 @@ function champion(){
 }
 function pname(seed){ return seed ? DATA.players[seed-1].name : ''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function wCode(id){ var m = /^W(\d)-(\d+)$/.exec(id || ''); return m ? 'ABCD'.charAt(+m[1]-1) + m[2] : ''; }   // winners-side spot codes, like a paper bracket: A1…A8, B1…B4, C1–C2, D1
+function wCode(id){ var m = /^W(\d)-(\d+)$/.exec(id || ''); return m ? 'ABCDE'.charAt(+m[1]-1) + m[2] : ''; }   // winners-side spot codes, like a paper bracket: A1…A8, B1…B4, C1–C2, D1
 var MB_ON = false;   // true while the mirrored bracket is drawn: spot codes instead of match/seed numbers
 function cardPh(x){
   if (x.l && wCode(x.l)) return 'Ηττημένος';
   if (x.w && wCode(x.w)) return 'Νικητής ' + wCode(x.w);
-  if (MB_ON && x.w && BY_ID[x.w].id === 'L6-1') return 'Νικητής Ηττημένων';
+  if (MB_ON && x.w && x.w === LF()) return 'Νικητής Ηττημένων';
   if (MB_ON && x.w) return 'Νικητής προηγ. αγώνα';
   return placeholder(x);
 }
@@ -948,34 +974,26 @@ function ids(prefix, n){ var a=[]; for(var i=1;i<=n;i++) a.push(prefix+'-'+i); r
 var MB = { cw:196, gap:34, slot:94, top:46, bot:34 };
 function mbLayout(){
   var showGF2 = !!(R['GF-2'] && (R['GF-2'].active || R['GF-2'].rec));
-  var cols = [
-    {r:'L6', n:1, side:'L', name:T('R_L6'), place:'3η θέση'},
-    {r:'L5', n:1, side:'L', name:T('R_L5'), place:'4η θέση'},
-    {r:'L4', n:2, side:'L', name:T('R_L4'), place:'Θέσεις 5–6'},
-    {r:'L3', n:2, side:'L', name:T('R_L3'), place:'Θέσεις 7–8'},
-    {r:'L2', n:4, side:'L', name:T('R_L2'), place:'Θέσεις 9–12'},
-    {r:'L1', n:4, side:'L', name:T('R_L1'), place:'Θέσεις 13–16'},
-    {r:'W1', n:8, side:'W', name:T('R_W1')},
-    {r:'W2', n:4, side:'W', name:T('R_W2')},
-    {r:'W3', n:2, side:'W', name:T('R_W3')},
-    {r:'W4', n:1, side:'W', name:T('R_W4')},
-    {r:'GF', n:1, side:'F', name:T('R_F1'), ids:['GF-1']}
-  ];
+  var cols = [], KLn = KL(), KWn = KW(), p = 3, r;
+  for (r = KLn; r >= 1; r--){ var c = nL(r); cols.push({r:'L'+r, n:c, side:'L', name:T(rKey('L',r)), place: c === 1 ? p+'η θέση' : 'Θέσεις '+p+'–'+(p+c-1)}); p += c; }
+  for (r = 1; r <= KWn; r++) cols.push({r:'W'+r, n:nW(r), side:'W', name:T(rKey('W',r))});
+  cols.push({r:'GF', n:1, side:'F', name:T('R_F1'), ids:['GF-1']});
   if (showGF2) cols.push({r:'GF2', n:1, side:'F', name:T('R_F2'), ids:['GF-2']});
+  var slots = NSZ / 2;
   var pos = {}, S = MB.slot;
   cols.forEach(function(c, i){
     c.x = i * (MB.cw + MB.gap);
     c.ids = c.ids || ids(c.r, c.n);
     c.ids.forEach(function(id, k){
-      var span = 8 / c.n;                       // every round sits in the middle of the matches that feed it
+      var span = slots / c.n;                       // every round sits in the middle of the matches that feed it
       pos[id] = { x: c.x, y: MB.top + (k * span + span/2) * S, side: c.side };
     });
   });
-  return { cols: cols, pos: pos, w: cols.length * (MB.cw + MB.gap) - MB.gap, h: MB.top + 8 * S + MB.bot };
+  return { cols: cols, pos: pos, w0: KLn, w: cols.length * (MB.cw + MB.gap) - MB.gap, h: MB.top + slots * S + MB.bot };
 }
 function renderBracket(){
   var L = mbLayout(), el = document.getElementById('t-bracket');
-  var wIdx = 6, mid = L.cols[wIdx].x - MB.gap/2;
+  var wIdx = L.w0, mid = L.cols[wIdx].x - MB.gap/2;
   var heads = L.cols.map(function(c){
     return '<div class="mbh'+(c.side==='L'?' lo':(c.side==='F'?' fi':''))+'" style="left:'+c.x+'px;width:'+MB.cw+'px">'+esc(c.name)+(c.place?'<small>↓ '+esc(c.place)+'</small>':'')+'</div>';
   }).join('');
@@ -986,7 +1004,7 @@ function renderBracket(){
     cards += '<div class="mbc" style="left:'+p.x+'px;top:'+p.y+'px;width:'+MB.cw+'px">'+cardHtml(R[id])+'</div>';
   }); });
   MB_ON = false;
-  var l6 = L.pos['L6-1'];
+  var l6 = L.pos[LF()];
   var tags = '<div class="mbtag" style="left:'+(l6.x)+'px;top:'+(l6.y+52)+'px;width:'+MB.cw+'px">➜ Ο νικητής πάει στον Μεγάλο Τελικό</div>';
   var html = '<div class="sec mbsec"><div class="mbdir"><span class="lo">⇦ '+esc(T('SecL'))+'</span><span class="wi">'+esc(T('SecW'))+' ⇨</span><button type="button" class="mbprint" id="mbPrint">🖨️ Εκτύπωση</button></div>' +
     '<div class="ptitle"><b>'+esc(T('Title'))+'</b> · '+esc(T('Subtitle'))+' · '+new Date().toLocaleDateString('el-GR')+'</div>' +
@@ -1003,10 +1021,15 @@ function renderBracket(){
 function printAsk(){
   var b = function(part, size, label, sub){ return '<button type="button" class="btn" style="flex:1;padding:12px;text-align:left" data-pp="'+part+'" data-ps="'+size+'"><b>'+label+'</b><br><small style="color:var(--muted);font-weight:500">'+sub+'</small></button>'; };
   openDlg('<h3>🖨️ Εκτύπωση πλαισίου</h3><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Τυπώνεται οριζόντια σε λευκό φόντο. Για να διαβάζεται άνετα σε A4, τυπώστε κάθε πλαίσιο σε δική του σελίδα και ενώστε τα δύο φύλλα δίπλα-δίπλα (Ηττημένοι αριστερά, Νικητές δεξιά).</div>' +
-    '<div style="display:flex;flex-direction:column;gap:8px">' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' + (NSZ === 32 ?
+      b('WL','A3','📄📄 Και τα δύο — 2 σελίδες A3','Ηττημένοι + Νικητές, ίδια κλίμακα για να ενώνονται') +
+      b('Q4','A4','📄📄📄📄 Σε 4 σελίδες A4 (όρθιες)','ενώνονται δίπλα-δίπλα: 1-2 Ηττημένοι, 3-4 Νικητές') +
+      '<div style="display:flex;gap:8px">' + b('W','A3','Μόνο Νικητές','1 σελίδα A3') + b('L','A3','Μόνο Ηττημένοι','1 σελίδα A3') + '</div>' +
+      '<div style="display:flex;gap:8px">' + b('W2','A4','Μόνο Νικητές','2 σελίδες A4') + b('L2','A4','Μόνο Ηττημένοι','2 σελίδες A4') + '</div>'
+    :
       b('WL','A4','📄📄 Και τα δύο — 2 σελίδες A4','Ηττημένοι + Νικητές, ίδια κλίμακα για να ενώνονται') +
       '<div style="display:flex;gap:8px">' + b('W','A4','Μόνο Νικητές','1 σελίδα A4') + b('L','A4','Μόνο Ηττημένοι','1 σελίδα A4') + '</div>' +
-      '<div style="display:flex;gap:8px">' + b('all','A3','Ολόκληρο σε A3','1 σελίδα') + b('all','A4','Ολόκληρο σε A4','μικρά γράμματα') + '</div>' +
+      '<div style="display:flex;gap:8px">' + b('all','A3','Ολόκληρο σε A3','1 σελίδα') + b('all','A4','Ολόκληρο σε A4','μικρά γράμματα') + '</div>') +
     '</div>');
   Array.prototype.forEach.call(document.querySelectorAll('[data-pp]'), function(x){ x.onclick = function(){ closeDlg(); setTimeout(function(){ printBracket(x.getAttribute('data-ps'), x.getAttribute('data-pp')); }, 150); }; });
 }
@@ -1014,13 +1037,19 @@ function printBracket(size, part){
   var el = document.getElementById('t-bracket'), L = el._mb, b = document.getElementById('b-M');
   if (!L || !b) return;
   part = part || 'all';
-  var mm = 3.78, pg = size === 'A3' ? [420, 297] : [297, 210];
+  var portrait = (part === 'Q4' || part === 'W2' || part === 'L2'), mm = 3.78, pg = size === 'A3' ? [420, 297] : [297, 210];
+  if (portrait) pg = [pg[1], pg[0]];
   var pw = (pg[0] - 12) * mm, ph = (pg[1] - 12) * mm - 34;
-  var mid = L.cols[6].x - MB.gap/2;
+  var mid = L.cols[L.w0].x - MB.gap/2;
   var parts = { L: { x0: 0, x1: mid + 6, name: T('SecL'), col:'#d4433e', al:'flex-end' },
                 W: { x0: mid - 6, x1: L.w, name: T('SecW'), col:'#2fb377', al:'flex-start' },
                 all: { x0: 0, x1: L.w, name: '', al:'center' } };
-  var list = part === 'WL' ? ['L','W'] : [part];
+  var cx = function(i){ return L.cols[i].x - MB.gap/2; }, w0 = L.w0, lh = Math.ceil(w0/2), wh = w0 + Math.ceil((L.cols.length - w0)/2);
+  parts.L1 = { x0: 0, x1: cx(lh) + 6, name: T('SecL') + ' (1/2)', col:'#d4433e', al:'flex-end' };
+  parts.L2 = { x0: cx(lh) - 6, x1: mid + 6, name: T('SecL') + ' (2/2)', col:'#d4433e', al:'flex-start' };
+  parts.W1 = { x0: mid - 6, x1: cx(wh) + 6, name: T('SecW') + ' (1/2)', col:'#2fb377', al:'flex-start' };
+  parts.W2 = { x0: cx(wh) - 6, x1: L.w, name: T('SecW') + ' (2/2)', col:'#2fb377', al:'flex-start' };
+  var list = part === 'WL' ? ['L','W'] : (part === 'Q4' ? ['L1','L2','W1','W2'] : (part === 'W2' ? ['W1','W2'] : (part === 'L2' ? ['L1','L2'] : [part])));
   var maxW = 0; list.forEach(function(k){ maxW = Math.max(maxW, parts[k].x1 - parts[k].x0); });
   var k = Math.min(pw / maxW, ph / L.h);
   var title = esc(T('Title')) + ' · ' + new Date().toLocaleDateString('el-GR');
@@ -1040,14 +1069,14 @@ function printBracket(size, part){
   var html = list.map(function(key, i){
     var q = parts[key], w = (q.x1 - q.x0) * k;
     return '<div class="ppage"'+(i ? ' style="break-before:page;page-break-before:always"' : '')+'>' +
-      '<div class="pphead"><b>'+title+'</b>'+(q.name ? ' — <span style="color:'+q.col+'">'+esc(q.name)+'</span>' : '')+(part==='WL' ? ' <small>(φύλλο '+(i+1)+' από 2 · '+(key==='L' ? 'μπαίνει αριστερά' : 'μπαίνει δεξιά')+')</small>' : '')+'</div>' +
+      '<div class="pphead"><b>'+title+'</b>'+(q.name ? ' — <span style="color:'+q.col+'">'+esc(q.name)+'</span>' : '')+(list.length > 1 ? ' <small>(φύλλο '+(i+1)+' από '+list.length+' · ενώνεται '+(i === 0 ? 'δεξιά με το '+(i+2) : (i === list.length-1 ? 'αριστερά με το '+i : 'με το '+i+' και το '+(i+2)))+')</small>' : '')+'</div>' +
       '<div style="display:flex;justify-content:'+q.al+'"><div class="ppclip" style="width:'+Math.ceil(w)+'px;height:'+Math.ceil(L.h*k)+'px">' +
-      '<div class="mbb" style="width:'+(q.x1 - q.x0)+'px;height:'+L.h+'px;transform:scale('+k+')">' + halfHtml(q.x0, q.x1) + '</div></div></div></div>';
+      '<div class="mbb" style="width:'+(q.x1 - q.x0)+'px;height:'+L.h+'px;zoom:'+k+'">' + halfHtml(q.x0, q.x1) + '</div></div></div></div>';
   }).join('');
   var pa = document.getElementById('printArea') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'printArea'}));
   pa.innerHTML = html;
   var st = document.getElementById('pStyle') || document.head.appendChild(Object.assign(document.createElement('style'), {id:'pStyle'}));
-  st.textContent = '@page{size:'+size+' landscape;margin:6mm}';
+  st.textContent = '@page{size:'+size+' '+(portrait ? 'portrait' : 'landscape')+';margin:6mm}';
   document.body.classList.add('printing');
   var done = function(){ window.removeEventListener('afterprint', done); document.body.classList.remove('printing'); pa.innerHTML = ''; };
   window.addEventListener('afterprint', done);
@@ -1060,7 +1089,7 @@ function mbFit(first){
   if (window.innerWidth >= 900 && avail < L.w) k = Math.max(.75, avail / L.w);
   b.style.transform = k < 1 ? 'scale('+k+')' : '';
   fit.style.width = Math.ceil(L.w * k) + 'px'; fit.style.height = Math.ceil(L.h * k) + 'px';
-  if (first && k === 1 && avail < L.w) sc.scrollLeft = L.cols[6].x - 14;   // phones: open on Round 1, swipe left for the losers side
+  if (first && k === 1 && avail < L.w) sc.scrollLeft = L.cols[L.w0].x - 14;   // phones: open on Round 1, swipe left for the losers side
 }
 function drawLines(){
   var el = document.getElementById('t-bracket'), L = el && el._mb, box = document.getElementById('b-M');
@@ -1091,8 +1120,8 @@ function renderBracketClassic(){
   var gfRounds = [{name:esc(T('R_F1')), ids:['GF-1']}];
   if (R['GF-2'].active || R['GF-2'].rec) gfRounds.push({name:esc(T('R_F2')), ids:['GF-2']});
   var html =
-    sectionHtml('W',esc(T('SecW')),'#2fb377',[1,2,3,4].map(function(r){ return {name:esc(T('R_W'+r)), ids:ids('W'+r,[8,4,2,1][r-1])}; })) +
-    sectionHtml('L',esc(T('SecL')),'#d4433e',[1,2,3,4,5,6].map(function(r){ return {name:esc(T('R_L'+r)), ids:ids('L'+r,[4,4,2,2,1,1][r-1])}; })) +
+    sectionHtml('W',esc(T('SecW')),'#2fb377',Array.apply(null,{length:KW()}).map(function(_,i){ return {name:esc(T(rKey('W',i+1))), ids:ids('W'+(i+1),nW(i+1))}; })) +
+    sectionHtml('L',esc(T('SecL')),'#d4433e',Array.apply(null,{length:KL()}).map(function(_,i){ return {name:esc(T(rKey('L',i+1))), ids:ids('L'+(i+1),nL(i+1))}; })) +
     sectionHtml('F',esc(T('SecF')),'#e2bd62',gfRounds);
   var el = document.getElementById('t-bracket');
   el.innerHTML = html;
@@ -1225,13 +1254,12 @@ function standings(){
   if (ch) second = (ch === g1.pA) ? g1.pB : g1.pA;
   rows.push(['1', ch ? [ch] : [], 1]);
   rows.push(['2', second ? [second] : [], 1]);
-  rows.push(['3', lose(['L6-1']), 1]);
-  rows.push(['4', lose(['L5-1']), 1]);
-  rows.push(['5–6', lose(['L4-1','L4-2']), 2]);
-  rows.push(['7–8', lose(['L3-1','L3-2']), 2]);
-  rows.push(['9–12', lose(['L2-1','L2-2','L2-3','L2-4']), 4]);
-  var low = lose(['L1-1','L1-2','L1-3','L1-4']);
-  if (low.length) rows.push(['13–16', low, 4]);
+  var p = 3;
+  for (var r = KL(); r >= 1; r--){
+    var c = nL(r), lst = lose(ids('L'+r, c));
+    if (r > 1 || lst.length) rows.push([c === 1 ? String(p) : p+'–'+(p+c-1), lst, c]);
+    p += c;
+  }
   return rows;
 }
 
@@ -1343,7 +1371,7 @@ function openView(id){
   } else body += '<div class="sumline">'+esc(T('WoText'))+' — '+esc(T('WoForfeit'))+'. Νικητής: <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.6';
+var APP_VER = 'v3.7-test';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -1614,7 +1642,7 @@ function openImport(){
     rd.onload = function(){
       var d;
       try { d = JSON.parse(rd.result); } catch(e){ uiAlert('Το αρχείο δεν διαβάζεται (δεν είναι έγκυρο .json).'); return; }
-      if (!d || d.format !== '3cushion-chania' || !d.players || d.players.length !== 16){ uiAlert('Το αρχείο δεν είναι αντίγραφο ασφαλείας αυτής της εφαρμογής.'); return; }
+      if (!d || d.format !== '3cushion-chania' || !d.players || (d.players.length !== 16 && d.players.length !== 32)){ uiAlert('Το αρχείο δεν είναι αντίγραφο ασφαλείας αυτής της εφαρμογής.'); return; }
       var ms = d.matches || {}, nRes = 0, nSch = 0;
       Object.keys(ms).forEach(function(k){ if (ms[k].Winner) nRes++; else if (ms[k].Date||ms[k].Time) nSch++; });
       var when = d.exportedAt ? new Date(d.exportedAt).toLocaleString('el-GR') : '—';
@@ -1729,7 +1757,8 @@ function openNewTournament(){
   if (!ch) h += '<div class="banner">⚠️ Το τρέχον τουρνουά <b>δεν έχει ολοκληρωθεί</b> (δεν υπάρχει πρωταθλητής). Μπορείτε να συνεχίσετε, αλλά θα αρχειοθετηθεί ως έχει.</div>';
   h += '<div class="sfld"><label>Όνομα του τουρνουά που τελείωσε (για το αρχείο)</label><input id="ntName" value="'+esc(defName)+'"></div>' +
        '<div class="sfld"><label>Τίτλος του νέου τουρνουά</label><input id="ntTitle" value="'+esc(T('Title'))+'"></div>' +
-       '<label class="chk"><input type="checkbox" id="ntKeep"> Κράτα τα ίδια ονόματα παικτών (π.χ. ίδια κλήρωση)</label>' +
+       '<div class="sfld"><label>Μέγεθος νέου τουρνουά</label><select id="ntSize" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px"><option value="16"'+(DATA.players.length===16?' selected':'')+'>16 παίκτες (31 αγώνες)</option><option value="32"'+(DATA.players.length===32?' selected':'')+'>32 παίκτες (63 αγώνες)</option></select></div>' +
+       '<label class="chk"><input type="checkbox" id="ntKeep"> Κράτα τα ίδια ονόματα παικτών (π.χ. ίδια κλήρωση — μόνο αν δεν αλλάζει το μέγεθος)</label>' +
        '<label class="chk"><input type="checkbox" id="ntNotice" checked> Σβήσε την ανακοίνωση</label>' +
        '<div class="sumline">Θα καθαριστούν: πρόγραμμα και σκορ'+'. Μένουν: ρυθμίσεις, διαχειριστές/PIN, αρχείο. Πριν την αλλαγή κατεβαίνει αντίγραφο ασφαλείας.</div>' +
        '<div class="err" id="ntErr"></div><div class="btns"><button class="btn" onclick="closeDlg()">Άκυρο</button><button class="btn pri" id="ntGo">Αρχειοθέτηση &amp; νέο τουρνουά</button></div>';
@@ -1739,7 +1768,8 @@ function openNewTournament(){
     if (!name){ document.getElementById('ntErr').textContent = 'Δώστε όνομα για το αρχείο.'; return; }
     uiConfirm('Αρχειοθέτηση του «'+name+'» και έναρξη νέου τουρνουά;', function(){
     exportBackup('ΑΡΧΕΙΟ_');
-    var opts = { name:name, newTitle:val('ntTitle'), keepPlayers:document.getElementById('ntKeep').checked,
+    var nsz = +val('ntSize') || 16;
+    var opts = { name:name, newTitle:val('ntTitle'), size:nsz, keepPlayers:document.getElementById('ntKeep').checked && nsz === DATA.players.length,
                  clearNotice:document.getElementById('ntNotice').checked, champion: ch ? pname(ch) : '' };
     api('archiveAndReset',[PIN,opts],function(nd){ DATA=nd; ARCHIVE=null; closeDlg(); render();
       if (DATA.settings && (DATA.settings.Withdrawn || (!opts.keepPlayers && DATA.settings.HCP))) api('saveSettings',[PIN,opts.keepPlayers ? {Withdrawn:''} : {HCP:'',Withdrawn:''}],function(d){ DATA=d; render(); }); uiAlert('Έτοιμο! Το τουρνουά αποθηκεύτηκε στο Αρχείο. Βάλτε τώρα τα ονόματα για το νέο τουρνουά (✏️ Ονόματα παικτών).'); },
@@ -2818,14 +2848,16 @@ function openWithdraw(){
   };
 }
 function openNames(){
-  var h = '<h3>Ονόματα παικτών</h3><div class="meta">Με τη σειρά του πίνακα (1–16). Το handicap ορίζεται πλέον από τις 🏷️ Κατηγορίες.</div>' +
+  var N = DATA.players.length;
+  var h = '<h3>Ονόματα παικτών <small style="color:var(--muted);font-weight:500">('+N+' θέσεις)</small></h3><div class="meta">Με τη σειρά του πίνακα (1–'+N+'): 1 με 2, 3 με 4 κ.λπ. <b>Όσες θέσεις μείνουν κενές γίνονται BYE</b> (ο αντίπαλος περνά αυτόματα). Το handicap ορίζεται από τις 🏷️ Κατηγορίες.</div>' +
     '<div class="names" style="grid-template-columns:auto 1fr">' +
-    DATA.players.map(function(p){ return '<span style="color:var(--muted)">'+p.seed+'</span><input id="pn'+p.seed+'" value="'+esc(p.name)+'" maxlength="40">'; }).join('') +
+    DATA.players.map(function(p){ return '<span style="color:var(--muted)">'+p.seed+'</span><input id="pn'+p.seed+'" value="'+(/^Παίκτης \d+$/.test(p.name) ? '' : esc(p.name))+'" maxlength="40" placeholder="BYE">'; }).join('') +
     '</div><div class="err" id="nErr"></div><div class="btns"><button class="btn" onclick="closeDlg()">Άκυρο</button><button class="btn pri" id="nSave">Αποθήκευση</button></div>';
   openDlg(h);
   document.getElementById('nSave').onclick = function(){
     var names=[], err=document.getElementById('nErr');
-    for (var i=1;i<=16;i++) names.push(val('pn'+i));
+    for (var i=1;i<=N;i++) names.push(val('pn'+i) || 'BYE');
+    for (i=0;i<N;i+=2) if (/^BYE$/i.test(names[i]) && /^BYE$/i.test(names[i+1])){ err.textContent = 'Οι θέσεις '+(i+1)+' και '+(i+2)+' είναι και οι δύο BYE — βάλτε τουλάχιστον έναν παίκτη σε κάθε ζευγάρι.'; return; }
     api('savePlayers',[PIN,names],function(d){
       if (DATA.settings && DATA.settings.HCP) api('saveSettings',[PIN,{HCP:''}],function(d2){ DATA=d2; closeDlg(); render(); },function(m){ err.textContent=m; });
       else { if (d && d.players) DATA = d; closeDlg(); render(); }
@@ -2902,7 +2934,7 @@ var DEMO = (function(){
     archiveAndReset: function(pin, o){ chk(pin); db.archive = db.archive||[];
       var snap = JSON.parse(JSON.stringify({format:'3cushion-chania',version:1,name:o.name,archivedAt:new Date().toISOString(),settings:db.settings,players:db.players,matches:db.matches}));
       db.archive.push({id:Math.random().toString(36).slice(2,10), name:o.name, archivedAt:new Date().toISOString().slice(0,16).replace('T',' '), champion:o.champion, data:snap});
-      db.matches = {}; if(!o.keepPlayers) db.players = db.players.map(function(p,i){return {seed:i+1,name:'Παίκτης '+(i+1)};});
+      db.matches = {}; var N = (+o.size===32 || +o.size===16) ? +o.size : db.players.length; if(!o.keepPlayers || N !== db.players.length){ db.players = []; for (var q=0;q<N;q++) db.players.push({seed:q+1,name:'Παίκτης '+(q+1)}); }
       if(o.newTitle) db.settings.Title=o.newTitle; if(o.clearNotice) db.settings.Notice=''; return copy(); },
     deleteArchive: function(pin,id){ chk(pin); db.archive=(db.archive||[]).filter(function(a){return a.id!==id;}); return JSON.parse(JSON.stringify(db.archive)); },
     importAll: function(pin, d){ chk(pin); db.settings = JSON.parse(JSON.stringify(d.settings||{})); db.players = d.players.map(function(p,i){return {seed:i+1,name:p.name};}); db.matches = JSON.parse(JSON.stringify(d.matches||{})); return copy(); },
