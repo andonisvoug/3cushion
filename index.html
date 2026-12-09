@@ -41,6 +41,47 @@
   .scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 14px}
   .bracket{position:relative;display:flex;gap:36px;min-width:max-content}
   .bracket svg.lines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  main.wide{max-width:2600px}
+  .mbsec .scroll{padding:8px 10px 10px}
+  .mbfit{position:relative;margin:0 auto}
+  .mbb{position:absolute;left:0;top:0;transform-origin:0 0}
+  .mbb svg.lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+  .mbc{position:absolute;transform:translateY(-50%);z-index:1}
+  .mbc .m .mh{white-space:nowrap}.mbc .m .mh span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.mbc .m .mh .no{flex:none}
+  .mbh{position:absolute;top:0;text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700;line-height:15px}
+  .mbh small{display:block;font-size:10px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--dim)}
+  .mbh.lo{color:#d4433e}.mbh.fi{color:var(--gold2)}
+  .mbmid{position:absolute;top:0;width:0;border-left:1px dashed var(--line);opacity:.8}
+  .mbtag{position:absolute;text-align:center;font-size:11px;color:var(--gold2);font-weight:600}
+  .mbdir{display:flex;justify-content:center;gap:26px;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin:0 0 8px}
+  .mbdir{position:relative}.mbdir .lo{color:#d4433e}.mbdir .wi{color:#2fb377}
+  .mbprint{position:absolute;right:0;top:-4px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer;color:var(--text)}
+  .ptitle{display:none}
+  #printArea{display:none}
+  .ppclip{position:relative;overflow:hidden;contain:paint;clip-path:inset(0)}
+  .ppclip .mbb{position:absolute;left:0;top:0;transform-origin:0 0}
+  .pphead{text-align:center;font-size:14px;margin:0 0 8px;color:#111}.pphead small{color:#555;font-size:11px}
+  .ppage{break-inside:avoid;page-break-inside:avoid}
+  @media (max-width:700px){ .mbprint{position:static;margin-left:auto} .mbdir{gap:10px;justify-content:flex-start;align-items:center;font-size:12px} }
+  @media print{
+    html,html.light{--bg:#fff !important;--bg2:#fff !important;--card:#fff !important;--card2:#fff !important;--line:#9aa5ae !important;--text:#111 !important;--muted:#444 !important;--dim:#666 !important;--fg:0,0,0 !important;--gold:#7a5a00 !important;--gold2:#6b4f00 !important;--win2:#1a7a4c !important}
+    html,body{background:#fff !important;color:#111}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    header,nav,main,.ov,.loading{display:none !important}
+    #printArea{display:block !important}
+    main{padding:0;max-width:none}
+    .ptitle{display:block;text-align:center;font-size:13px;margin:0 0 6px}
+    .mbdir{margin:0 0 4px;font-size:13px}
+    .mbsec .scroll{overflow:hidden;border:0;padding:0;background:#fff}
+    .mbfit{overflow:hidden}
+    html,body,main{width:auto !important;min-width:0 !important;overflow:hidden}
+    .m{border-color:#888 !important;box-shadow:none}
+    .m .mh{background:#eef1f3}
+    .m .pr.w{background:#e3f4ea}
+    .m.islive .mh span:last-child{color:#c00}
+    .mbmid{border-left-color:#aaa}
+    .mbsec{page-break-inside:avoid;break-inside:avoid}
+  }
   .col{display:flex;flex-direction:column;width:210px;flex:none}
   .col .rh{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;text-align:center;height:22px}
   .col .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
@@ -50,6 +91,11 @@
   .m.done{background:var(--card)}
   .m .mh{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--muted);padding:4px 8px;background:rgba(0,0,0,.18)}
   .m .mh .no{color:var(--gold);font-weight:700}
+  .m .mh .code{display:inline-block;background:#2fb377;color:#fff;border-radius:4px;padding:0 5px;margin-right:5px;font-weight:800;letter-spacing:.3px}
+  .bpick{display:flex;align-items:center;justify-content:center;gap:8px}.bpick .ball{width:22px;height:22px}
+  .m .pr .nmt.wdn{text-decoration:line-through;opacity:.75}
+  .wdb{flex:none;display:inline-block;background:#6b7785;color:#fff;border-radius:4px;padding:0 5px;margin-left:5px;font-size:10px;font-weight:800;letter-spacing:.3px;line-height:16px;white-space:nowrap}
+  .m .pr .drop{flex:none;display:inline-block;background:#d4433e;color:#fff;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:800;letter-spacing:.3px;line-height:16px}
   .m .pr{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:13.5px;border-top:1px solid rgba(var(--fg),.04);min-height:28px}
   .m .pr .sd{width:20px;height:18px;border-radius:5px;background:rgba(var(--fg),.07);font-size:10.5px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
   .m .pr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -491,6 +537,7 @@ var DEFAULTS = {
   LiveBanner:'ΖΩΝΤΑΝΑ ΤΩΡΑ', LiveBannerVideo:'Live on YouTube', ScoreBtn:'🎯 Σκορ', AdminBtn:'🔒 Διαχείριση', AdminOnBtn:'🔓 Διαχειριστής',
   Champion:'Πρωταθλητής', Innings:'Ιστορίες', InningsShort:'ιστ.', TableWord:'Τραπ.', MatchWord:'Αγ.',
   ByeText:'BYE · αυτόματη πρόκριση',
+  WoScore:'Α/Α', WoText:'Άνευ αγώνα · W/O', WoForfeit:'Ο αντίπαλος δεν προσήλθε (Forfeit)', WdBadge:'ΑΠΧ · WD', WdText:'Αποχώρηση · Withdrawn', WdLong:'αποχώρησε από το τουρνουά (Withdrawn)',
   AppLink:'',
   VideoLink:'https://www.youtube.com/@3CushionChania/live', VideoBtn:'🎥 Video', VideoChannel:'', VideoLiveBtn:'🔴 Live Video', ShowVideoBtn:'1', FlashVideoBtn:'1', VideoDefaultOn:'1',
   ViberMsg:'🔴 ΖΩΝΤΑΝΑ ΤΩΡΑ — {title}\n{match} · {round}{table}\n🎱 {A} vs {B}\n👉 Live σκορ: {link}\n{video}'
@@ -509,6 +556,7 @@ var SETTINGS_FORM = [
   ['🎥 Live video',[['VideoLink','Link LIVE βίντεο (π.χ. youtube.com/@κανάλι/live) — κενό = χωρίς κουμπί'],['VideoBtn','Κείμενο κουμπιού όταν ΔΕΝ υπάρχει live (ανοίγει το κανάλι)'],['VideoChannel','Link καναλιού YouTube (όταν δεν υπάρχει live) — κενό = αυτόματα, το link live χωρίς το /live'],['VideoLiveBtn','Κείμενο κουμπιού όταν παίζεται αγώνας LIVE'],['FlashVideoBtn','Μεγάλο κουμπί που αναβοσβήνει όταν υπάρχει LIVE αγώνας','toggle'],['VideoDefaultOn','Νέος live αγώνας: ξεκινά «με βίντεο» (ο σκόρερ μπορεί να το αλλάξει)','toggle'],['ShowVideoBtn','Κουμπί βίντεο στην αρχική οθόνη','toggle']]],
   ['📣 Ειδοποίηση Viber',[['AppLink','Link της σελίδας (το /exec link που μοιράζετε στο Viber)'],['ViberMsg','Μήνυμα έναρξης αγώνα — {title} {match} {round} {table} {A} {B} {link} {video}','area']]],
   ['🔴 Live & κουμπιά',[['LiveBanner','Κείμενο live banner — αγώνας ΧΩΡΙΣ βίντεο (μόνο live σκορ)'],['LiveBannerVideo','Κείμενο live banner — αγώνας ΜΕ βίντεο'],['OnlineWord','Λέξη για τον μετρητή online'],['ScoreBtn','Κουμπί σκορ'],['AdminBtn','Κουμπί διαχείρισης'],['AdminOnBtn','Κουμπί όταν είστε συνδεδεμένος']]],
+  ['🚪 Άνευ αγώνα & αποχωρήσεις',[['WoScore','Σκορ νικητή άνευ αγώνα (π.χ. Α/Α ή W/O)'],['WoText','Άνευ αγώνα — κείμενο (κάρτα, αποτελέσματα, Viber)'],['WoForfeit','Εξήγηση όταν ο αντίπαλος δεν προσήλθε'],['WdBadge','Σήμα παίκτη που αποχώρησε (π.χ. ΑΠΧ · WD)'],['WdText','Κάρτα αγώνα με αποχώρηση'],['WdLong','Φράση αποχώρησης (λεπτομέρειες αγώνα)']]],
   ['🔤 Λέξεις',[['Champion','Πρωταθλητής'],['Innings','Ιστορίες'],['InningsShort','Ιστορίες (σύντομο)'],['TableWord','Τραπέζι (σύντομο)'],['MatchWord','Αγώνας (σύντομο)'],['ByeText','Κείμενο για BYE']]]
 ];
 function ON(k){ return T(k) !== '0'; }
@@ -701,8 +749,11 @@ function loadCats(){ api('getCategories', [], function(c){ PCATS = c || []; if (
 function setsOf(r){
   var a=0,b=0; for(var s=1;s<=3;s++){ if(r['S'+s+'W']==='A')a++; else if(r['S'+s+'W']==='B')b++; } return [a,b];
 }
+function wdMap(){ var o = {}; String((DATA && DATA.settings && DATA.settings.Withdrawn) || '').split(',').forEach(function(x){ x = +x; if (x >= 1 && x <= 16) o[x] = true; }); return o; }
+function isWd(seed){ return !!(seed && wdMap()[seed]); }
 function resolve(){
   R = {};
+  var WD = wdMap();
   DEF.forEach(function(m){
     var o = { def:m, pA:null, pB:null, rec:DATA.matches[m.id]||null, done:false, winner:null, loser:null, active:true, stale:false };
     function src(x){
@@ -727,6 +778,10 @@ function resolve(){
         o.loser  = r.Winner === 'A' ? o.pB : o.pA;
       }
     }
+    if (!o.done && o.pA && o.pB && o.active && (WD[o.pA] || WD[o.pB])){   // player withdrew: the opponent goes through without playing (W/O)
+      o.done = true; o.auto = true; o.wd = true;
+      if (WD[o.pA] && !WD[o.pB]) { o.winner = o.pB; o.loser = o.pA; } else { o.winner = o.pA; o.loser = o.pB; }
+    }
     R[m.id] = o;
   });
 }
@@ -738,6 +793,15 @@ function champion(){
 }
 function pname(seed){ return seed ? DATA.players[seed-1].name : ''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function wCode(id){ var m = /^W(\d)-(\d+)$/.exec(id || ''); return m ? 'ABCD'.charAt(+m[1]-1) + m[2] : ''; }   // winners-side spot codes, like a paper bracket: A1…A8, B1…B4, C1–C2, D1
+var MB_ON = false;   // true while the mirrored bracket is drawn: spot codes instead of match/seed numbers
+function cardPh(x){
+  if (x.l && wCode(x.l)) return 'Ηττημένος';
+  if (x.w && wCode(x.w)) return 'Νικητής ' + wCode(x.w);
+  if (MB_ON && x.w && BY_ID[x.w].id === 'L6-1') return 'Νικητής Ηττημένων';
+  if (MB_ON && x.w) return 'Νικητής προηγ. αγώνα';
+  return placeholder(x);
+}
 function placeholder(x){
   if (x.w) return 'Νικητής Αγ. ' + BY_ID[x.w].no;
   if (x.l) return 'Ηττημένος Αγ. ' + BY_ID[x.l].no;
@@ -812,8 +876,8 @@ function render(){
     ? '<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📁 <span>Προβολή αρχείου: <b>'+esc(ARCH_VIEW.name)+'</b> ('+esc(ARCH_VIEW.archivedAt)+')</span><button class="btn pri" id="bBack" style="flex:none;padding:7px 12px">← Τρέχον τουρνουά</button></div>'
     : (nt ? '<div class="notice">📢 '+esc(nt)+'</div>' : '');
   if (ARCH_VIEW) document.getElementById('bBack').onclick = backToLive;
-  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
-  if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones; document.getElementById('bCats').onclick = openCats;
+  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><button class="btn" id="bWd">🚪 Αποχωρήσεις</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
+  if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones; document.getElementById('bCats').onclick = openCats; document.getElementById('bWd').onclick = openWithdraw;
     document.getElementById('bStats').onclick = openStats;
     document.getElementById('bExport').onclick = openExport; document.getElementById('bImport').onclick = openImport;
     document.getElementById('bNewT').onclick = openNewTournament; }
@@ -855,15 +919,17 @@ function cardHtml(o){
     var rc = o.done ? (w ? ' w' : ' l') : '';
     if (seed && isByeSeed(seed)) rc += ' bye';
     var sc = '';
-    if (o.done && !o.auto) sc = wo ? (w?'W':'–') : (rFrame(r) ? rBoard(r,1,side) : sets[side==='A'?0:1]);
+    if (o.done && !o.auto) sc = wo ? (w?esc(T('WoScore')):'–') : (rFrame(r) ? rBoard(r,1,side) : sets[side==='A'?0:1]);
+    if (o.wd) sc = w ? esc(T('WoScore')) : '–';
+    var wdS = seed && isWd(seed);
     if (isL) sc = isFrameS(LS) ? (LS.cur ? '<span style="color:var(--err);font-weight:600">'+bScore(LS,LS.cur,side)+'</span>' : '') : lw[side==='A'?0:1] + (LS.cur ? ' <span style="color:var(--err);font-weight:600">·'+bScore(LS,LS.cur,side)+'</span>' : '');
-    return '<div class="pr'+rc+'"><span class="sd">'+(seed||'')+'</span><span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt">'+esc(pname(seed))+'</span>'+hcBadge(seed):esc(placeholder(x)))+'</span><span class="sc">'+sc+'</span></div>';
+    return '<div class="pr'+rc+'">'+(MB_ON ? '' : '<span class="sd">'+(seed||'')+'</span>')+'<span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt'+(wdS?' wdn':'')+'">'+esc(pname(seed))+'</span>'+(wdS?'<span class="wdb" title="'+esc(T('WdText'))+'">'+esc(T('WdBadge'))+'</span>':'')+hcBadge(seed):esc(cardPh(x)))+'</span>'+(x && x.l && wCode(x.l) ? '<span class="drop" title="Έρχεται ως ηττημένος του '+wCode(x.l)+'">'+wCode(x.l)+'</span>' : '')+'<span class="sc">'+sc+'</span></div>';
   }
-  var when = o.auto ? T('ByeText') : (whenText(r) || (m.id==='GF-2' ? 'Μόνο αν κερδίσει ο παίκτης των ηττημένων' : ''));
+  var when = o.wd ? T('WdText') : (o.auto ? T('ByeText') : (wo ? T('WoText') : (whenText(r) || (m.id==='GF-2' ? 'Μόνο αν κερδίσει ο παίκτης των ηττημένων' : ''))));
   if (isL) when = '🔴 LIVE' + (LS.cur && !isFrameS(LS) ? ' · Σετ '+LS.cur.n : '');
   return '<div class="'+cls+'" data-id="'+m.id+'" id="c-'+m.id+'">' +
     (o.stale && ADMIN ? '<span class="warn" title="Το αποτέλεσμα αφορά άλλους παίκτες">⚠️</span>' : '') +
-    '<div class="mh"><span class="no">'+esc(T('MatchWord'))+' '+m.no+'</span><span>'+esc(when)+'</span></div>' +
+    '<div class="mh"><span class="no">'+(wCode(m.id) ? '<span class="code">'+wCode(m.id)+'</span>' : '')+(MB_ON ? '' : esc(T('MatchWord'))+' '+m.no)+'</span><span>'+esc(when)+'</span></div>' +
     row(o.pA,'A',m.a) + row(o.pB,'B',m.b) + '</div>';
 }
 
@@ -878,7 +944,150 @@ function sectionHtml(key, title, color, rounds){
 }
 function ids(prefix, n){ var a=[]; for(var i=1;i<=n;i++) a.push(prefix+'-'+i); return a; }
 
+/* ---- mirrored bracket: losers to the left, winners to the right, final at the far right ---- */
+var MB = { cw:196, gap:34, slot:94, top:46, bot:34 };
+function mbLayout(){
+  var showGF2 = !!(R['GF-2'] && (R['GF-2'].active || R['GF-2'].rec));
+  var cols = [
+    {r:'L6', n:1, side:'L', name:T('R_L6'), place:'3η θέση'},
+    {r:'L5', n:1, side:'L', name:T('R_L5'), place:'4η θέση'},
+    {r:'L4', n:2, side:'L', name:T('R_L4'), place:'Θέσεις 5–6'},
+    {r:'L3', n:2, side:'L', name:T('R_L3'), place:'Θέσεις 7–8'},
+    {r:'L2', n:4, side:'L', name:T('R_L2'), place:'Θέσεις 9–12'},
+    {r:'L1', n:4, side:'L', name:T('R_L1'), place:'Θέσεις 13–16'},
+    {r:'W1', n:8, side:'W', name:T('R_W1')},
+    {r:'W2', n:4, side:'W', name:T('R_W2')},
+    {r:'W3', n:2, side:'W', name:T('R_W3')},
+    {r:'W4', n:1, side:'W', name:T('R_W4')},
+    {r:'GF', n:1, side:'F', name:T('R_F1'), ids:['GF-1']}
+  ];
+  if (showGF2) cols.push({r:'GF2', n:1, side:'F', name:T('R_F2'), ids:['GF-2']});
+  var pos = {}, S = MB.slot;
+  cols.forEach(function(c, i){
+    c.x = i * (MB.cw + MB.gap);
+    c.ids = c.ids || ids(c.r, c.n);
+    c.ids.forEach(function(id, k){
+      var span = 8 / c.n;                       // every round sits in the middle of the matches that feed it
+      pos[id] = { x: c.x, y: MB.top + (k * span + span/2) * S, side: c.side };
+    });
+  });
+  return { cols: cols, pos: pos, w: cols.length * (MB.cw + MB.gap) - MB.gap, h: MB.top + 8 * S + MB.bot };
+}
 function renderBracket(){
+  var L = mbLayout(), el = document.getElementById('t-bracket');
+  var wIdx = 6, mid = L.cols[wIdx].x - MB.gap/2;
+  var heads = L.cols.map(function(c){
+    return '<div class="mbh'+(c.side==='L'?' lo':(c.side==='F'?' fi':''))+'" style="left:'+c.x+'px;width:'+MB.cw+'px">'+esc(c.name)+(c.place?'<small>↓ '+esc(c.place)+'</small>':'')+'</div>';
+  }).join('');
+  var cards = '';
+  MB_ON = true;
+  L.cols.forEach(function(c){ c.ids.forEach(function(id){
+    var p = L.pos[id];
+    cards += '<div class="mbc" style="left:'+p.x+'px;top:'+p.y+'px;width:'+MB.cw+'px">'+cardHtml(R[id])+'</div>';
+  }); });
+  MB_ON = false;
+  var l6 = L.pos['L6-1'];
+  var tags = '<div class="mbtag" style="left:'+(l6.x)+'px;top:'+(l6.y+52)+'px;width:'+MB.cw+'px">➜ Ο νικητής πάει στον Μεγάλο Τελικό</div>';
+  var html = '<div class="sec mbsec"><div class="mbdir"><span class="lo">⇦ '+esc(T('SecL'))+'</span><span class="wi">'+esc(T('SecW'))+' ⇨</span><button type="button" class="mbprint" id="mbPrint">🖨️ Εκτύπωση</button></div>' +
+    '<div class="ptitle"><b>'+esc(T('Title'))+'</b> · '+esc(T('Subtitle'))+' · '+new Date().toLocaleDateString('el-GR')+'</div>' +
+    '<div class="scroll" id="mbScroll"><div class="mbfit" id="mbFit"><div class="mbb" id="b-M" style="width:'+L.w+'px;height:'+L.h+'px">' +
+    '<div class="mbmid" style="left:'+mid+'px;height:'+L.h+'px"></div><svg class="lines" width="'+L.w+'" height="'+L.h+'"></svg>' + heads + cards + tags +
+    '</div></div></div></div>';
+  el.innerHTML = html;
+  document.querySelector('main').classList.toggle('wide', TAB==='bracket');
+  bindCards(el);
+  el._mb = L;
+  document.getElementById('mbPrint').onclick = printAsk;
+  requestAnimationFrame(function(){ drawLines(); mbFit(true); });
+}
+function printAsk(){
+  var b = function(part, size, label, sub){ return '<button type="button" class="btn" style="flex:1;padding:12px;text-align:left" data-pp="'+part+'" data-ps="'+size+'"><b>'+label+'</b><br><small style="color:var(--muted);font-weight:500">'+sub+'</small></button>'; };
+  openDlg('<h3>🖨️ Εκτύπωση πλαισίου</h3><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Τυπώνεται οριζόντια σε λευκό φόντο. Για να διαβάζεται άνετα σε A4, τυπώστε κάθε πλαίσιο σε δική του σελίδα και ενώστε τα δύο φύλλα δίπλα-δίπλα (Ηττημένοι αριστερά, Νικητές δεξιά).</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' +
+      b('WL','A4','📄📄 Και τα δύο — 2 σελίδες A4','Ηττημένοι + Νικητές, ίδια κλίμακα για να ενώνονται') +
+      '<div style="display:flex;gap:8px">' + b('W','A4','Μόνο Νικητές','1 σελίδα A4') + b('L','A4','Μόνο Ηττημένοι','1 σελίδα A4') + '</div>' +
+      '<div style="display:flex;gap:8px">' + b('all','A3','Ολόκληρο σε A3','1 σελίδα') + b('all','A4','Ολόκληρο σε A4','μικρά γράμματα') + '</div>' +
+    '</div>');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pp]'), function(x){ x.onclick = function(){ closeDlg(); setTimeout(function(){ printBracket(x.getAttribute('data-ps'), x.getAttribute('data-pp')); }, 150); }; });
+}
+function printBracket(size, part){
+  var el = document.getElementById('t-bracket'), L = el._mb, b = document.getElementById('b-M');
+  if (!L || !b) return;
+  part = part || 'all';
+  var mm = 3.78, pg = size === 'A3' ? [420, 297] : [297, 210];
+  var pw = (pg[0] - 12) * mm, ph = (pg[1] - 12) * mm - 34;
+  var mid = L.cols[6].x - MB.gap/2;
+  var parts = { L: { x0: 0, x1: mid + 6, name: T('SecL'), col:'#d4433e', al:'flex-end' },
+                W: { x0: mid - 6, x1: L.w, name: T('SecW'), col:'#2fb377', al:'flex-start' },
+                all: { x0: 0, x1: L.w, name: '', al:'center' } };
+  var list = part === 'WL' ? ['L','W'] : [part];
+  var maxW = 0; list.forEach(function(k){ maxW = Math.max(maxW, parts[k].x1 - parts[k].x0); });
+  var k = Math.min(pw / maxW, ph / L.h);
+  var title = esc(T('Title')) + ' · ' + new Date().toLocaleDateString('el-GR');
+  function halfHtml(x0, x1){   // a copy of the board holding only the columns of this half, shifted to start at 0
+    var c = b.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function(e){ e.removeAttribute('id'); });
+    Array.prototype.slice.call(c.children).forEach(function(e){
+      if (e.tagName.toLowerCase() === 'svg'){
+        e.setAttribute('viewBox', x0+' 0 '+(x1 - x0)+' '+L.h); e.setAttribute('width', x1 - x0); e.setAttribute('height', L.h); return;
+      }
+      var left = parseFloat(e.style.left) || 0;
+      if (left < x0 - 1 || left >= x1) { e.parentNode.removeChild(e); return; }
+      e.style.left = (left - x0) + 'px';
+    });
+    return c.innerHTML;
+  }
+  var html = list.map(function(key, i){
+    var q = parts[key], w = (q.x1 - q.x0) * k;
+    return '<div class="ppage"'+(i ? ' style="break-before:page;page-break-before:always"' : '')+'>' +
+      '<div class="pphead"><b>'+title+'</b>'+(q.name ? ' — <span style="color:'+q.col+'">'+esc(q.name)+'</span>' : '')+(part==='WL' ? ' <small>(φύλλο '+(i+1)+' από 2 · '+(key==='L' ? 'μπαίνει αριστερά' : 'μπαίνει δεξιά')+')</small>' : '')+'</div>' +
+      '<div style="display:flex;justify-content:'+q.al+'"><div class="ppclip" style="width:'+Math.ceil(w)+'px;height:'+Math.ceil(L.h*k)+'px">' +
+      '<div class="mbb" style="width:'+(q.x1 - q.x0)+'px;height:'+L.h+'px;transform:scale('+k+')">' + halfHtml(q.x0, q.x1) + '</div></div></div></div>';
+  }).join('');
+  var pa = document.getElementById('printArea') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'printArea'}));
+  pa.innerHTML = html;
+  var st = document.getElementById('pStyle') || document.head.appendChild(Object.assign(document.createElement('style'), {id:'pStyle'}));
+  st.textContent = '@page{size:'+size+' landscape;margin:6mm}';
+  document.body.classList.add('printing');
+  var done = function(){ window.removeEventListener('afterprint', done); document.body.classList.remove('printing'); pa.innerHTML = ''; };
+  window.addEventListener('afterprint', done);
+  setTimeout(function(){ window.print(); setTimeout(function(){ if (document.body.classList.contains('printing') && !window.matchMedia('print').matches) done(); }, 2000); }, 80);
+}
+function mbFit(first){
+  var sc = document.getElementById('mbScroll'), fit = document.getElementById('mbFit'), b = document.getElementById('b-M'), el = document.getElementById('t-bracket');
+  if (!sc || !b || !el._mb) return;
+  var L = el._mb, avail = sc.clientWidth - 20, k = 1;
+  if (window.innerWidth >= 900 && avail < L.w) k = Math.max(.75, avail / L.w);
+  b.style.transform = k < 1 ? 'scale('+k+')' : '';
+  fit.style.width = Math.ceil(L.w * k) + 'px'; fit.style.height = Math.ceil(L.h * k) + 'px';
+  if (first && k === 1 && avail < L.w) sc.scrollLeft = L.cols[6].x - 14;   // phones: open on Round 1, swipe left for the losers side
+}
+function drawLines(){
+  var el = document.getElementById('t-bracket'), L = el && el._mb, box = document.getElementById('b-M');
+  if (!L || !box) return;
+  var svg = box.querySelector('svg.lines'), paths = '';
+  function ln(d, on, dash){ paths += '<path d="'+d+'" fill="none" stroke="'+(on?'#4f8fb3':'#2b506a')+'" stroke-width="'+(on?2:1.5)+'"'+(dash?' stroke-dasharray="6 5"':'')+'/>'; }
+  DEF.forEach(function(m){
+    var t = L.pos[m.id]; if (!t) return;
+    [m.a, m.b].forEach(function(x){
+      var src = x.w || (x.gf ? 'GF-1' : null), s = src && L.pos[src];
+      if (!s || (x.gf && x.gf !== 'A')) return;
+      var on = R[src] && R[src].done;
+      if (s.side === 'L' && t.side === 'L'){            // losers flow to the left
+        var x1 = s.x, x2 = t.x + MB.cw, mx = (x1 + x2)/2;
+        ln('M'+x1+' '+s.y+' H'+mx+' V'+t.y+' H'+x2, on);
+      } else if (s.side === 'L' && t.side === 'F'){     // winner of losers goes round the bottom to the final
+        var yb = L.h - 12, xf = t.x + MB.cw/2;
+        ln('M'+(s.x + MB.cw/2)+' '+(s.y + 70)+' V'+yb+' H'+xf+' V'+(t.y + 44), on, true);
+      } else {                                          // winners (and the final) flow to the right
+        var a1 = s.x + MB.cw, a2 = t.x, am = (a1 + a2)/2;
+        ln('M'+a1+' '+s.y+' H'+am+' V'+t.y+' H'+a2, on);
+      }
+    });
+  });
+  svg.innerHTML = paths;
+}
+function renderBracketClassic(){
   var gfRounds = [{name:esc(T('R_F1')), ids:['GF-1']}];
   if (R['GF-2'].active || R['GF-2'].rec) gfRounds.push({name:esc(T('R_F2')), ids:['GF-2']});
   var html =
@@ -891,7 +1100,7 @@ function renderBracket(){
   requestAnimationFrame(drawLines);
 }
 
-function drawLines(){
+function drawLinesClassic(){
   ['W','L','F'].forEach(function(key){
     var box = document.getElementById('b-'+key); if (!box) return;
     var svg = box.querySelector('svg.lines'), br = box.getBoundingClientRect(), paths = '';
@@ -913,7 +1122,7 @@ function drawLines(){
     svg.innerHTML = paths;
   });
 }
-window.addEventListener('resize', function(){ if (TAB==='bracket' && DATA) drawLines(); });
+window.addEventListener('resize', function(){ if (TAB==='bracket' && DATA){ drawLines(); mbFit(); } });
 
 function listItem(o, showSets){
   var m = o.def, r = o.rec, wo = r && r.WO==='Y';
@@ -921,7 +1130,7 @@ function listItem(o, showSets){
   var ca = '', cb = '';
   if (o.done){
     var st = setsOf(r);
-    res = '<span class="res">'+(wo?'W.O.':rScoreText(r))+'</span>';
+    res = '<span class="res">'+(wo?esc(T('WoText')):rScoreText(r))+'</span>';
     ca = r.Winner==='A' ? ' w':' l'; cb = r.Winner==='B' ? ' w':' l';
     if (showSets && !wo){
       var parts=[]; for(var s=1;s<=3;s++){ if(r['S'+s+'Inn']||r['S'+s+'A']||r['S'+s+'B']) parts.push((rBoard(r,s,'A')||0)+'-'+(rBoard(r,s,'B')||0)+' ('+(r['S'+s+'Inn']||'?')+' '+esc(T('InningsShort'))+')'); }
@@ -1079,7 +1288,7 @@ function renderPlayers(){
       return '<tr><td style="width:70px;text-align:left;font-weight:700;color:var(--gold2)">'+(medal[r[0]]||'')+' '+r[0]+'</td><td style="text-align:left">'+cells+'</td></tr>';
     }).join('') + '</table></div><h3 class="sub">'+esc(T('StatsTitle'))+'</h3>';
   var h = sh + '<div class="scroll" style="padding:4px 8px"><table class="tbl"><thead><tr><th>Νο</th><th>Παίκτης</th><th>Κατάσταση</th><th>Ν-Η</th><th>Σετ</th><th>Καραμ.</th><th>'+esc(T('Innings'))+'</th><th>Γ.Μ.Ο.</th><th>Καλ. Μ.Ο.</th><th>Μεγ. σερί</th>'+'<th>Τηλέφωνο</th></tr></thead><tbody>'+rows+'</tbody></table></div>' +
-    '<div style="font-size:12px;color:var(--muted);margin-top:8px">Γ.Μ.Ο. = γενικός μέσος όρος (καραμπόλες ÷ '+esc(T('Innings')).toLowerCase()+'). Καλ. Μ.Ο. = καλύτερος μέσος όρος σε έναν αγώνα. Μεγ. σερί = περισσότερες συνεχόμενες καραμπόλες σε μία επίσκεψη. Οι νίκες W.O. δεν μετρούν στους μέσους όρους.</div>';
+    '<div style="font-size:12px;color:var(--muted);margin-top:8px">Γ.Μ.Ο. = γενικός μέσος όρος (καραμπόλες ÷ '+esc(T('Innings')).toLowerCase()+'). Καλ. Μ.Ο. = καλύτερος μέσος όρος σε έναν αγώνα. Μεγ. σερί = περισσότερες συνεχόμενες καραμπόλες σε μία επίσκεψη. Οι νίκες '+esc(T('WoText'))+' δεν μετρούν στους μέσους όρους.</div>';
   document.getElementById('t-players').innerHTML = h;
   var en = document.getElementById('editNames'); if (en) en.onclick = openNames;
 }
@@ -1097,6 +1306,7 @@ document.getElementById('ov').addEventListener('click', function(e){ if (e.targe
 
 function openMatch(id){
   var o = R[id];
+  if (o.wd){ openDlg('<h3>'+esc(T('MatchWord'))+' '+o.def.no+' — '+esc(roundName(o.def))+'</h3><div class="sumline">🚪 <b>'+esc(pname(o.loser))+'</b> '+esc(T('WdLong'))+'.</div><div class="sumline">'+esc(T('WoText'))+' → <b>'+esc(pname(o.winner))+'</b></div>'); return; }
   if (o.auto){ openDlg('<h3>'+esc(T('MatchWord'))+' '+o.def.no+' — '+esc(roundName(o.def))+'</h3><div class="sumline">'+esc(T('ByeText'))+': <b>'+esc(pname(o.winner))+'</b></div>'); return; }
   if (!ARCH_VIEW && liveValid(id)){ if (canScore()) resumeLive(id); else viewLive(id); return; }
   if (ADMIN && !ARCH_VIEW) openEdit(id); else openView(id);
@@ -1115,7 +1325,7 @@ function openView(id){
   var fr = rFrame(r), hca = rHc(r,'A'), hcb = rHc(r,'B');
   var hcl = '<div class="meta" style="text-align:center;margin-top:-6px">'+(fr ? 'Αγώνας στους <b>'+rRace(r)+'</b>' : '')+((hca||hcb) ? (fr?' · ':'')+'Αβάντζο: <b>'+esc(shortN(nA))+' '+hca+'</b> – <b>'+esc(shortN(nB))+' '+hcb+'</b>' : '')+'</div>';
   if (!fr && !hca && !hcb) hcl = '';
-  var body = hcl + '<div class="players"><div class="pn'+(r.Winner==='A'?' w':'')+'">'+esc(nA)+'</div><div class="big">'+(wo?'W.O.':rScoreText(r))+'</div><div class="pn'+(r.Winner==='B'?' w':'')+'">'+esc(nB)+'</div></div>' + ctr;
+  var body = hcl + '<div class="players"><div class="pn'+(r.Winner==='A'?' w':'')+'">'+esc(nA)+'</div><div class="big">'+(wo?esc(T('WoScore')):rScoreText(r))+'</div><div class="pn'+(r.Winner==='B'?' w':'')+'">'+esc(nB)+'</div></div>' + ctr;
   var hasT = !!(r.MatchT || r.S1T);
   if (!wo){
     body += '<table class="stbl"><thead><tr><th>'+(fr?'':'Σετ')+'</th><th>'+esc(shortN(nA))+'</th><th>'+esc(shortN(nB))+'</th><th>'+esc(T('InningsShort'))+'</th><th>Μ.Ο.</th>'+(hasT?'<th>⏱</th>':'')+'</tr></thead><tbody>';
@@ -1130,10 +1340,10 @@ function openView(id){
     var mha = matchHR(r,'A'), mhb = matchHR(r,'B');
     if (mha || mhb) body += '<tr><td style="font-size:11px">Μεγ. σερί</td><td><b>'+(mha||'–')+'</b></td><td><b>'+(mhb||'–')+'</b></td><td></td><td></td>'+(hasT?'<td></td>':'')+'</tr>';
     body += '</tbody></table>' + ((mha||mhb) ? '<div class="meta" style="margin-top:6px">Σε παρένθεση: μεγαλύτερο σερί του σετ.</div>' : '') + matchSheetHtml(r, nA, nB) + ((hca||hcb) ? '<div class="meta">«Καραμπ.» = καραμπόλες που έγιναν (χωρίς το αβάντζο). Ο Μ.Ο. μετρά μόνο αυτές.</div>' : '') + (hasT ? '<div class="meta">⏱ Χρόνος: από το πρώτο σπάσιμο. Σύν. = όλος ο αγώνας μαζί με τα διαλείμματα.</div>' : '');
-  } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
+  } else body += '<div class="sumline">'+esc(T('WoText'))+' — '+esc(T('WoForfeit'))+'. Νικητής: <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.5';
+var APP_VER = 'v3.6';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -1180,8 +1390,8 @@ function openEdit(id){
         '<td><input type="number" inputmode="numeric" min="0" id="s'+s+'hb" placeholder="μεγ." value="'+esc(r['S'+s+'HB']||'')+'"></td><td></td><td></td></tr>';
     }
     h += '</tbody></table>';
-    h += '<label class="chk"><input type="checkbox" id="fWO"'+(r.WO==='Y'?' checked':'')+'> Νίκη χωρίς αγώνα (W.O.)</label>';
-    h += '<div id="woPick" class="frm hide" style="grid-template-columns:1fr"><div><label>Νικητής W.O.</label><select id="fWOW" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px"><option value="A">'+esc(nA)+'</option><option value="B">'+esc(nB)+'</option></select></div></div>';
+    h += '<label class="chk"><input type="checkbox" id="fWO"'+(r.WO==='Y'?' checked':'')+'> '+esc(T('WoText'))+' — '+esc(T('WoForfeit'))+'</label>';
+    h += '<div id="woPick" class="frm hide" style="grid-template-columns:1fr"><div><label>Νικητής — '+esc(T('WoText'))+'</label><select id="fWOW" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px"><option value="A">'+esc(nA)+'</option><option value="B">'+esc(nB)+'</option></select></div></div>';
     h += '<div class="sumline" id="sum">–</div>';
   } else {
     h += '<div class="sumline">Οι παίκτες δεν είναι ακόμη γνωστοί. Μπορείτε να ορίσετε ημερομηνία, ώρα και τραπέζι από τώρα.</div>';
@@ -1217,7 +1427,7 @@ function openEdit(id){
       }
       var need = EC.frame ? 1 : 2;
       var sum = document.getElementById('sum');
-      if (wo){ var w=document.getElementById('fWOW').value; sum.innerHTML='Νικητής: <b>'+esc(w==='A'?nA:nB)+'</b> (W.O.)'; return; }
+      if (wo){ var w=document.getElementById('fWOW').value; sum.innerHTML='Νικητής: <b>'+esc(w==='A'?nA:nB)+'</b> — '+esc(T('WoText')); return; }
       if (a>=need || b>=need) sum.innerHTML = 'Νικητής: <b>'+esc(a>b?nA:nB)+'</b>'+(EC.frame?'':' ('+Math.max(a,b)+'–'+Math.min(a,b)+')');
       else sum.innerHTML = (EC.frame ? 'Χωρίς νικητή ακόμη' : 'Σετ: '+a+' – '+b)+(a+b?' · ο αγώνας δεν έχει ολοκληρωθεί':' · χωρίς αποτέλεσμα (αποθηκεύεται μόνο το πρόγραμμα)');
     };
@@ -1371,7 +1581,7 @@ function exportResultsCsv(){
     if (!o.pA && !o.pB && !r.Date) return;
     var st = (o.done && !o.auto && r.Winner) ? setsOf(r) : ['',''];
     var t = (o.done && !o.auto) ? matchTotals(r) : {pa:0,pb:0,inn:0};
-    var note = o.auto ? 'BYE' : (r.WO==='Y' ? 'W.O.' : '');
+    var note = o.wd ? T('WdText') : (o.auto ? 'BYE' : (r.WO==='Y' ? T('WoText') : ''));
     lines.push([m.no, roundName(m), r.Date||'', r.Time||'', r.Table||'',
       o.pA?pname(o.pA):'', o.pB?pname(o.pB):'', st[0], st[1],
       r.S1A||'', r.S1B||'', r.S1Inn||'', r.S2A||'', r.S2B||'', r.S2Inn||'', r.S3A||'', r.S3B||'', r.S3Inn||'',
@@ -1532,7 +1742,7 @@ function openNewTournament(){
     var opts = { name:name, newTitle:val('ntTitle'), keepPlayers:document.getElementById('ntKeep').checked,
                  clearNotice:document.getElementById('ntNotice').checked, champion: ch ? pname(ch) : '' };
     api('archiveAndReset',[PIN,opts],function(nd){ DATA=nd; ARCHIVE=null; closeDlg(); render();
-      if (!opts.keepPlayers && DATA.settings && DATA.settings.HCP) api('saveSettings',[PIN,{HCP:''}],function(d){ DATA=d; render(); }); uiAlert('Έτοιμο! Το τουρνουά αποθηκεύτηκε στο Αρχείο. Βάλτε τώρα τα ονόματα για το νέο τουρνουά (✏️ Ονόματα παικτών).'); },
+      if (DATA.settings && (DATA.settings.Withdrawn || (!opts.keepPlayers && DATA.settings.HCP))) api('saveSettings',[PIN,opts.keepPlayers ? {Withdrawn:''} : {HCP:'',Withdrawn:''}],function(d){ DATA=d; render(); }); uiAlert('Έτοιμο! Το τουρνουά αποθηκεύτηκε στο Αρχείο. Βάλτε τώρα τα ονόματα για το νέο τουρνουά (✏️ Ονόματα παικτών).'); },
       function(m){ document.getElementById('ntErr').textContent = m; });
     }, 'Ναι, νέο τουρνουά');
   };
@@ -1816,10 +2026,11 @@ function scTick(){
   else if (sec === 10 || sec <= 5){ SC_FIRED[key] = 1; scBeep(sec <= 5 ? 1100 : 880, 120, 0.15); }
 }
 setInterval(scTick, 200);
-function ballOf(S, side){   // 'w' / 'y' / '' — the player who breaks the current (or last) set plays with S.bball
-  var br = S.cur ? S.cur.starter : ((S.sets||[]).length ? S.sets[S.sets.length-1].starter : '');
+function ballOf(S, side){   // 'w' / 'y' / '' — the player who breaks the current (or last) set plays with the ball chosen for that set
+  var ls = (S.sets||[]).length ? S.sets[S.sets.length-1] : null, x = S.cur || ls;
+  var br = x ? x.starter : '';
   if (!br) return '';
-  var bb = S.bball==='y' ? 'y' : 'w';
+  var bb = (x.bb || S.bball)==='y' ? 'y' : 'w';
   return side===br ? bb : (bb==='w' ? 'y' : 'w');
 }
 function ballDot(b){ return b ? '<span class="ball '+b+'" title="'+(b==='w'?'Λευκή':'Κίτρινη')+' μπάλα"></span>' : ''; }
@@ -1913,7 +2124,7 @@ function finishSet(S, w){
   var c = S.cur;
   S.sets = S.sets || [];
   var lg = (c.la && c.lb && !c.nolog) ? { la:c.la, lb:c.lb } : {};
-  S.sets.push({ a:c.a, b:c.b, inn:curInn(c), ha:c.ha, hb:c.hb, w:w, starter:c.starter, tb:!!c.tbk, sec: c.t0 ? Math.round((Date.now()-c.t0)/1000) : 0, la:lg.la, lb:lg.lb });
+  S.sets.push({ a:c.a, b:c.b, inn:curInn(c), ha:c.ha, hb:c.hb, w:w, starter:c.starter, bb:c.bb, tb:!!c.tbk, sec: c.t0 ? Math.round((Date.now()-c.t0)/1000) : 0, la:lg.la, lb:lg.lb });
   S.lastStarter = c.starter;
   S.cur = null;
   var sw = setsWon(S), nd = needSetsS(S);
@@ -2143,6 +2354,11 @@ function renderSB(){
       var lx = S.sets[S.sets.length-1];
       ctl = '<div class="sbmsg">🏁 Τέλος αγώνα — πατήστε Αποθήκευση για να μπει στο πλαίσιο.</div>' +
         '<button class="sbbig ok" id="sbSave">✅ Αποθήκευση αποτελέσματος</button><button class="sbsmall" id="sbUndo">↶ Αναίρεση</button>';
+    } else if (S.needStarter && S.stPick){
+      var pk = S.stPick, pn = esc(shortN(pk==='A'?nA:nB)), cb = S.bball==='y' ? 'y' : 'w';
+      ctl = '<div class="sbmsg">'+(FR ? '' : 'Σετ '+((S.sets||[]).length+1)+' — ')+'Με ποια μπάλα παίζει ο <b>'+pn+'</b>;<br><small style="color:var(--muted)">Ο αντίπαλος παίρνει την άλλη.</small></div>' +
+        '<div class="sbrow"><button class="sbbig bpick'+(cb==='w'?' sug':'')+'" data-bb="w"><span class="ball w"></span> Λευκή</button><button class="sbbig bpick'+(cb==='y'?' sug':'')+'" data-bb="y"><span class="ball y"></span> Κίτρινη</button></div>' +
+        '<button class="sbsmall" id="sbBack">← Πίσω</button>';
     } else if (S.needStarter){
       var sug = S.lastStarter ? other(S.lastStarter) : '';
       ctl = '<div class="sbmsg">'+(FR ? 'Ποιος σπάει;' : 'Σετ '+((S.sets||[]).length+1)+' — ποιος ξεκινά (σπάει);')+'</div>' +
@@ -2190,7 +2406,9 @@ function renderSB(){
   if ((b = document.getElementById('shExt'))) b.onclick = act2(function(){ var x = scExtend(S); if (x==='none') toast('Δεν απομένουν παρατάσεις για τον '+shortN(S.cur.active==='A'?nA:nB)); else if (x==='ok') toast('⏱ +'+S.scLen+'″ για τον '+shortN(S.cur.active==='A'?nA:nB)); });
   if ((b = document.getElementById('sbMiss'))) b.onclick = act(function(){ miss(S); });
   if ((b = document.getElementById('sbUndo'))) b.onclick = act(function(){ if (!undo(S)) toast('Δεν υπάρχει κάτι για αναίρεση'); });
-  el.querySelectorAll('[data-st]').forEach(function(x){ x.onclick = act(function(){ snap(S); newSet(S, x.getAttribute('data-st')); }); });
+  el.querySelectorAll('[data-st]').forEach(function(x){ x.onclick = act2(function(){ S.stPick = x.getAttribute('data-st'); }); });
+  el.querySelectorAll('[data-bb]').forEach(function(x){ x.onclick = act(function(){ var st = S.stPick; delete S.stPick; snap(S); S.bball = x.getAttribute('data-bb'); newSet(S, st); S.cur.bb = S.bball; }); });
+  if ((b = document.getElementById('sbBack'))) b.onclick = act2(function(){ delete S.stPick; });
   el.querySelectorAll('[data-tbs]').forEach(function(x){ x.onclick = act(function(){ snap(S); var cc = S.cur, sd = x.getAttribute('data-tbs'); cc.tbWait = false; cc.active = sd; cc.run = 0; cc['t'+lc(sd)]++; }); });
   el.querySelectorAll('[data-tie]').forEach(function(x){ x.onclick = act(function(){ snap(S); S.cur.tie = false; finishSet(S, x.getAttribute('data-tie')); }); });
   if ((b = document.getElementById('sbSwap'))) b.onclick = act(function(){
@@ -2462,7 +2680,7 @@ function shareTextMatch(id){
   if (o.done){
     var ss = setsOf(r), sets = [];
     for (var s = 1; s <= 3; s++) if (r['S'+s+'A'] !== '' && r['S'+s+'A'] != null && (r['S'+s+'W'])) sets.push(rBoard(r,s,'A') + '–' + rBoard(r,s,'B'));
-    return '🏆 ' + pname(o.winner) + ' νίκησε!\n' + nA + ' ' + (r.WO==='Y' ? 'W.O.' : rScoreText(r).replace(' – ','–')) + ' ' + nB + '\n' + head + (sets.length && !rFrame(r) ? '\nΣετ: ' + sets.join(', ') : '') + '\nΛεπτομέρειες:';
+    return '🏆 ' + pname(o.winner) + ' νίκησε!\n' + nA + ' ' + (r.WO==='Y' ? T('WoText') : rScoreText(r).replace(' – ','–')) + ' ' + nB + '\n' + head + (sets.length && !rFrame(r) ? '\nΣετ: ' + sets.join(', ') : '') + '\nΛεπτομέρειες:';
   }
   var when = whenText(r, true);
   return '📅 ' + head + '\n' + nA + ' – ' + nB + (when ? '\n' + when : '') + '\nΠρόγραμμα & live σκορ:';
@@ -2583,6 +2801,22 @@ function liveTick(){
 setTimeout(liveTick, 8000);
 
 /* ---------- Admin: player names ---------- */
+function openWithdraw(){
+  var W = wdMap();
+  var h = '<h3>🚪 Αποχωρήσεις παικτών <small style="color:var(--muted);font-weight:500">(Withdrawals)</small></h3>' +
+    '<div class="meta">Τσεκάρετε όποιον αποχώρησε οριστικά από το τουρνουά. Οι αγώνες που έχει ήδη παίξει μένουν ως έχουν· σε όλους τους επόμενους ο αντίπαλος προκρίνεται: <b>'+esc(T('WoText'))+'</b>. Στο πλαίσιο εμφανίζεται με το σήμα <span class="wdb">'+T('WdBadge')+'</span>. Ξε-τσεκάρετε για αναίρεση.</div>' +
+    '<div class="names" style="grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px">' +
+    DATA.players.filter(function(p){ return !isByeSeed(p.seed); }).map(function(p){ return '<label class="chk" style="margin:0"><input type="checkbox" data-wd="'+p.seed+'"'+(W[p.seed]?' checked':'')+'> '+esc(p.name)+'</label>'; }).join('') +
+    '</div><div class="err" id="wErr"></div><div class="btns"><button class="btn" onclick="closeDlg()">Άκυρο</button><button class="btn pri" id="wSave">Αποθήκευση</button></div>';
+  openDlg(h);
+  document.getElementById('wSave').onclick = function(){
+    var list = []; Array.prototype.forEach.call(document.querySelectorAll('[data-wd]'), function(c){ if (c.checked) list.push(c.getAttribute('data-wd')); });
+    var added = list.filter(function(x){ return !W[x]; }).map(function(x){ return pname(+x); });
+    var go = function(){ api('saveSettings',[PIN,{Withdrawn:list.join(',')}],function(d){ DATA=d; closeDlg(); render(); toast('✅ Αποθηκεύτηκε'); },function(m){ document.getElementById('wErr').textContent=m; }); };
+    if (added.length) uiConfirm('Αποχώρηση: '+added.join(', ')+'\n\nΟι επόμενοι αγώνες τους θα δοθούν στους αντιπάλους ('+T('WoText')+'). Συνέχεια;', go, 'Αποχώρηση');
+    else go();
+  };
+}
 function openNames(){
   var h = '<h3>Ονόματα παικτών</h3><div class="meta">Με τη σειρά του πίνακα (1–16). Το handicap ορίζεται πλέον από τις 🏷️ Κατηγορίες.</div>' +
     '<div class="names" style="grid-template-columns:auto 1fr">' +
@@ -2607,7 +2841,8 @@ document.getElementById('tabs').addEventListener('click', function(e){
   TAB = b.getAttribute('data-t');
   document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('act', x===b); });
   ['bracket','schedule','results','players','archive'].forEach(function(t){ document.getElementById('t-'+t).classList.toggle('hide', t!==TAB); });
-  if (TAB==='bracket') requestAnimationFrame(drawLines);
+  document.querySelector('main').classList.toggle('wide', TAB==='bracket');
+  if (TAB==='bracket') requestAnimationFrame(function(){ drawLines(); mbFit(true); });
   if (TAB==='archive') loadArchive();
 });
 setInterval(function(){
