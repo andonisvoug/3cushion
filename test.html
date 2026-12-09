@@ -64,6 +64,8 @@
   .m.done{background:var(--card)}
   .m .mh{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--muted);padding:4px 8px;background:rgba(0,0,0,.18)}
   .m .mh .no{color:var(--gold);font-weight:700}
+  .m .mh .code{display:inline-block;background:#2fb377;color:#fff;border-radius:4px;padding:0 5px;margin-right:5px;font-weight:800;letter-spacing:.3px}
+  .m .pr .drop{flex:none;font-size:10px;font-weight:700;color:#d4433e;opacity:.85}
   .m .pr{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:13.5px;border-top:1px solid rgba(var(--fg),.04);min-height:28px}
   .m .pr .sd{width:20px;height:18px;border-radius:5px;background:rgba(var(--fg),.07);font-size:10.5px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
   .m .pr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -752,6 +754,12 @@ function champion(){
 }
 function pname(seed){ return seed ? DATA.players[seed-1].name : ''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function wCode(id){ var m = /^W(\d)-(\d+)$/.exec(id || ''); return m ? 'ABCD'.charAt(+m[1]-1) + m[2] : ''; }   // winners-side spot codes, like a paper bracket: A1…A8, B1…B4, C1–C2, D1
+function cardPh(x){
+  if (x.l && wCode(x.l)) return 'Ηττημένος ' + wCode(x.l);
+  if (x.w && wCode(x.w)) return 'Νικητής ' + wCode(x.w);
+  return placeholder(x);
+}
 function placeholder(x){
   if (x.w) return 'Νικητής Αγ. ' + BY_ID[x.w].no;
   if (x.l) return 'Ηττημένος Αγ. ' + BY_ID[x.l].no;
@@ -871,13 +879,13 @@ function cardHtml(o){
     var sc = '';
     if (o.done && !o.auto) sc = wo ? (w?'W':'–') : (rFrame(r) ? rBoard(r,1,side) : sets[side==='A'?0:1]);
     if (isL) sc = isFrameS(LS) ? (LS.cur ? '<span style="color:var(--err);font-weight:600">'+bScore(LS,LS.cur,side)+'</span>' : '') : lw[side==='A'?0:1] + (LS.cur ? ' <span style="color:var(--err);font-weight:600">·'+bScore(LS,LS.cur,side)+'</span>' : '');
-    return '<div class="pr'+rc+'"><span class="sd">'+(seed||'')+'</span><span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt">'+esc(pname(seed))+'</span>'+hcBadge(seed):esc(placeholder(x)))+'</span><span class="sc">'+sc+'</span></div>';
+    return '<div class="pr'+rc+'"><span class="sd">'+(seed||'')+'</span><span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt">'+esc(pname(seed))+'</span>'+hcBadge(seed):esc(cardPh(x)))+'</span>'+(x && x.l && wCode(x.l) ? '<span class="drop" title="Έρχεται ως ηττημένος του '+wCode(x.l)+'">'+(seed ? '↙'+wCode(x.l) : '')+'</span>' : '')+'<span class="sc">'+sc+'</span></div>';
   }
   var when = o.auto ? T('ByeText') : (whenText(r) || (m.id==='GF-2' ? 'Μόνο αν κερδίσει ο παίκτης των ηττημένων' : ''));
   if (isL) when = '🔴 LIVE' + (LS.cur && !isFrameS(LS) ? ' · Σετ '+LS.cur.n : '');
   return '<div class="'+cls+'" data-id="'+m.id+'" id="c-'+m.id+'">' +
     (o.stale && ADMIN ? '<span class="warn" title="Το αποτέλεσμα αφορά άλλους παίκτες">⚠️</span>' : '') +
-    '<div class="mh"><span class="no">'+esc(T('MatchWord'))+' '+m.no+'</span><span>'+esc(when)+'</span></div>' +
+    '<div class="mh"><span class="no">'+(wCode(m.id) ? '<span class="code">'+wCode(m.id)+'</span>' : '')+esc(T('MatchWord'))+' '+m.no+'</span><span>'+esc(when)+'</span></div>' +
     row(o.pA,'A',m.a) + row(o.pB,'B',m.b) + '</div>';
 }
 
