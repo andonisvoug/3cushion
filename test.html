@@ -41,6 +41,20 @@
   .scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 14px}
   .bracket{position:relative;display:flex;gap:36px;min-width:max-content}
   .bracket svg.lines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  main.wide{max-width:2600px}
+  .mbsec .scroll{padding:8px 10px 10px}
+  .mbfit{position:relative;margin:0 auto}
+  .mbb{position:absolute;left:0;top:0;transform-origin:0 0}
+  .mbb svg.lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+  .mbc{position:absolute;transform:translateY(-50%);z-index:1}
+  .mbc .m .mh{white-space:nowrap}.mbc .m .mh span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.mbc .m .mh .no{flex:none}
+  .mbh{position:absolute;top:0;text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700;line-height:15px}
+  .mbh small{display:block;font-size:10px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--dim)}
+  .mbh.lo{color:#d4433e}.mbh.fi{color:var(--gold2)}
+  .mbmid{position:absolute;top:0;width:0;border-left:1px dashed var(--line);opacity:.8}
+  .mbtag{position:absolute;text-align:center;font-size:11px;color:var(--gold2);font-weight:600}
+  .mbdir{display:flex;justify-content:center;gap:26px;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin:0 0 8px}
+  .mbdir .lo{color:#d4433e}.mbdir .wi{color:#2fb377}
   .col{display:flex;flex-direction:column;width:210px;flex:none}
   .col .rh{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;text-align:center;height:22px}
   .col .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
@@ -878,7 +892,93 @@ function sectionHtml(key, title, color, rounds){
 }
 function ids(prefix, n){ var a=[]; for(var i=1;i<=n;i++) a.push(prefix+'-'+i); return a; }
 
+/* ---- mirrored bracket: losers to the left, winners to the right, final at the far right ---- */
+var MB = { cw:196, gap:34, slot:94, top:46, bot:34 };
+function mbLayout(){
+  var showGF2 = !!(R['GF-2'] && (R['GF-2'].active || R['GF-2'].rec));
+  var cols = [
+    {r:'L6', n:1, side:'L', name:T('R_L6'), place:'3η θέση'},
+    {r:'L5', n:1, side:'L', name:T('R_L5'), place:'4η θέση'},
+    {r:'L4', n:2, side:'L', name:T('R_L4'), place:'Θέσεις 5–6'},
+    {r:'L3', n:2, side:'L', name:T('R_L3'), place:'Θέσεις 7–8'},
+    {r:'L2', n:4, side:'L', name:T('R_L2'), place:'Θέσεις 9–12'},
+    {r:'L1', n:4, side:'L', name:T('R_L1'), place:'Θέσεις 13–16'},
+    {r:'W1', n:8, side:'W', name:T('R_W1')},
+    {r:'W2', n:4, side:'W', name:T('R_W2')},
+    {r:'W3', n:2, side:'W', name:T('R_W3')},
+    {r:'W4', n:1, side:'W', name:T('R_W4')},
+    {r:'GF', n:1, side:'F', name:T('R_F1'), ids:['GF-1']}
+  ];
+  if (showGF2) cols.push({r:'GF2', n:1, side:'F', name:T('R_F2'), ids:['GF-2']});
+  var pos = {}, S = MB.slot;
+  cols.forEach(function(c, i){
+    c.x = i * (MB.cw + MB.gap);
+    c.ids = c.ids || ids(c.r, c.n);
+    c.ids.forEach(function(id, k){
+      var span = 8 / c.n;                       // every round sits in the middle of the matches that feed it
+      pos[id] = { x: c.x, y: MB.top + (k * span + span/2) * S, side: c.side };
+    });
+  });
+  return { cols: cols, pos: pos, w: cols.length * (MB.cw + MB.gap) - MB.gap, h: MB.top + 8 * S + MB.bot };
+}
 function renderBracket(){
+  var L = mbLayout(), el = document.getElementById('t-bracket');
+  var wIdx = 6, mid = L.cols[wIdx].x - MB.gap/2;
+  var heads = L.cols.map(function(c){
+    return '<div class="mbh'+(c.side==='L'?' lo':(c.side==='F'?' fi':''))+'" style="left:'+c.x+'px;width:'+MB.cw+'px">'+esc(c.name)+(c.place?'<small>↓ '+esc(c.place)+'</small>':'')+'</div>';
+  }).join('');
+  var cards = '';
+  L.cols.forEach(function(c){ c.ids.forEach(function(id){
+    var p = L.pos[id];
+    cards += '<div class="mbc" style="left:'+p.x+'px;top:'+p.y+'px;width:'+MB.cw+'px">'+cardHtml(R[id])+'</div>';
+  }); });
+  var l6 = L.pos['L6-1'];
+  var tags = '<div class="mbtag" style="left:'+(l6.x)+'px;top:'+(l6.y+52)+'px;width:'+MB.cw+'px">➜ Ο νικητής πάει στον Μεγάλο Τελικό</div>';
+  var html = '<div class="sec mbsec"><div class="mbdir"><span class="lo">⇦ '+esc(T('SecL'))+'</span><span class="wi">'+esc(T('SecW'))+' ⇨</span></div>' +
+    '<div class="scroll" id="mbScroll"><div class="mbfit" id="mbFit"><div class="mbb" id="b-M" style="width:'+L.w+'px;height:'+L.h+'px">' +
+    '<div class="mbmid" style="left:'+mid+'px;height:'+L.h+'px"></div><svg class="lines" width="'+L.w+'" height="'+L.h+'"></svg>' + heads + cards + tags +
+    '</div></div></div></div>';
+  el.innerHTML = html;
+  document.querySelector('main').classList.toggle('wide', TAB==='bracket');
+  bindCards(el);
+  el._mb = L;
+  requestAnimationFrame(function(){ drawLines(); mbFit(true); });
+}
+function mbFit(first){
+  var sc = document.getElementById('mbScroll'), fit = document.getElementById('mbFit'), b = document.getElementById('b-M'), el = document.getElementById('t-bracket');
+  if (!sc || !b || !el._mb) return;
+  var L = el._mb, avail = sc.clientWidth - 20, k = 1;
+  if (window.innerWidth >= 900 && avail < L.w) k = Math.max(.75, avail / L.w);
+  b.style.transform = k < 1 ? 'scale('+k+')' : '';
+  fit.style.width = Math.ceil(L.w * k) + 'px'; fit.style.height = Math.ceil(L.h * k) + 'px';
+  if (first && k === 1 && avail < L.w) sc.scrollLeft = L.cols[6].x - 14;   // phones: open on Round 1, swipe left for the losers side
+}
+function drawLines(){
+  var el = document.getElementById('t-bracket'), L = el && el._mb, box = document.getElementById('b-M');
+  if (!L || !box) return;
+  var svg = box.querySelector('svg.lines'), paths = '';
+  function ln(d, on, dash){ paths += '<path d="'+d+'" fill="none" stroke="'+(on?'#4f8fb3':'#2b506a')+'" stroke-width="'+(on?2:1.5)+'"'+(dash?' stroke-dasharray="6 5"':'')+'/>'; }
+  DEF.forEach(function(m){
+    var t = L.pos[m.id]; if (!t) return;
+    [m.a, m.b].forEach(function(x){
+      var src = x.w || (x.gf ? 'GF-1' : null), s = src && L.pos[src];
+      if (!s || (x.gf && x.gf !== 'A')) return;
+      var on = R[src] && R[src].done;
+      if (s.side === 'L' && t.side === 'L'){            // losers flow to the left
+        var x1 = s.x, x2 = t.x + MB.cw, mx = (x1 + x2)/2;
+        ln('M'+x1+' '+s.y+' H'+mx+' V'+t.y+' H'+x2, on);
+      } else if (s.side === 'L' && t.side === 'F'){     // winner of losers goes round the bottom to the final
+        var yb = L.h - 12, xf = t.x + MB.cw/2;
+        ln('M'+(s.x + MB.cw/2)+' '+(s.y + 70)+' V'+yb+' H'+xf+' V'+(t.y + 44), on, true);
+      } else {                                          // winners (and the final) flow to the right
+        var a1 = s.x + MB.cw, a2 = t.x, am = (a1 + a2)/2;
+        ln('M'+a1+' '+s.y+' H'+am+' V'+t.y+' H'+a2, on);
+      }
+    });
+  });
+  svg.innerHTML = paths;
+}
+function renderBracketClassic(){
   var gfRounds = [{name:esc(T('R_F1')), ids:['GF-1']}];
   if (R['GF-2'].active || R['GF-2'].rec) gfRounds.push({name:esc(T('R_F2')), ids:['GF-2']});
   var html =
@@ -891,7 +991,7 @@ function renderBracket(){
   requestAnimationFrame(drawLines);
 }
 
-function drawLines(){
+function drawLinesClassic(){
   ['W','L','F'].forEach(function(key){
     var box = document.getElementById('b-'+key); if (!box) return;
     var svg = box.querySelector('svg.lines'), br = box.getBoundingClientRect(), paths = '';
@@ -913,7 +1013,7 @@ function drawLines(){
     svg.innerHTML = paths;
   });
 }
-window.addEventListener('resize', function(){ if (TAB==='bracket' && DATA) drawLines(); });
+window.addEventListener('resize', function(){ if (TAB==='bracket' && DATA){ drawLines(); mbFit(); } });
 
 function listItem(o, showSets){
   var m = o.def, r = o.rec, wo = r && r.WO==='Y';
@@ -1133,7 +1233,7 @@ function openView(id){
   } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v3.5';
+var APP_VER = 'v3.6-test';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -2607,7 +2707,8 @@ document.getElementById('tabs').addEventListener('click', function(e){
   TAB = b.getAttribute('data-t');
   document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('act', x===b); });
   ['bracket','schedule','results','players','archive'].forEach(function(t){ document.getElementById('t-'+t).classList.toggle('hide', t!==TAB); });
-  if (TAB==='bracket') requestAnimationFrame(drawLines);
+  document.querySelector('main').classList.toggle('wide', TAB==='bracket');
+  if (TAB==='bracket') requestAnimationFrame(function(){ drawLines(); mbFit(true); });
   if (TAB==='archive') loadArchive();
 });
 setInterval(function(){
