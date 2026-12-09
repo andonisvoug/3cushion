@@ -92,6 +92,8 @@
   .m .mh{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--muted);padding:4px 8px;background:rgba(0,0,0,.18)}
   .m .mh .no{color:var(--gold);font-weight:700}
   .m .mh .code{display:inline-block;background:#2fb377;color:#fff;border-radius:4px;padding:0 5px;margin-right:5px;font-weight:800;letter-spacing:.3px}
+  .m .pr .nmt.wdn{text-decoration:line-through;opacity:.75}
+  .wdb{flex:none;display:inline-block;background:#6b7785;color:#fff;border-radius:4px;padding:0 5px;margin-left:5px;font-size:10px;font-weight:800;letter-spacing:.3px;line-height:16px;white-space:nowrap}
   .m .pr .drop{flex:none;display:inline-block;background:#d4433e;color:#fff;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:800;letter-spacing:.3px;line-height:16px}
   .m .pr{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:13.5px;border-top:1px solid rgba(var(--fg),.04);min-height:28px}
   .m .pr .sd{width:20px;height:18px;border-radius:5px;background:rgba(var(--fg),.07);font-size:10.5px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
@@ -744,8 +746,12 @@ function loadCats(){ api('getCategories', [], function(c){ PCATS = c || []; if (
 function setsOf(r){
   var a=0,b=0; for(var s=1;s<=3;s++){ if(r['S'+s+'W']==='A')a++; else if(r['S'+s+'W']==='B')b++; } return [a,b];
 }
+function wdMap(){ var o = {}; String((DATA && DATA.settings && DATA.settings.Withdrawn) || '').split(',').forEach(function(x){ x = +x; if (x >= 1 && x <= 16) o[x] = true; }); return o; }
+function isWd(seed){ return !!(seed && wdMap()[seed]); }
+var WD_BADGE = 'ΑΠΧ · WD';
 function resolve(){
   R = {};
+  var WD = wdMap();
   DEF.forEach(function(m){
     var o = { def:m, pA:null, pB:null, rec:DATA.matches[m.id]||null, done:false, winner:null, loser:null, active:true, stale:false };
     function src(x){
@@ -769,6 +775,10 @@ function resolve(){
         o.winner = r.Winner === 'A' ? o.pA : o.pB;
         o.loser  = r.Winner === 'A' ? o.pB : o.pA;
       }
+    }
+    if (!o.done && o.pA && o.pB && o.active && (WD[o.pA] || WD[o.pB])){   // player withdrew: the opponent goes through without playing (W/O)
+      o.done = true; o.auto = true; o.wd = true;
+      if (WD[o.pA] && !WD[o.pB]) { o.winner = o.pB; o.loser = o.pA; } else { o.winner = o.pA; o.loser = o.pB; }
     }
     R[m.id] = o;
   });
@@ -864,8 +874,8 @@ function render(){
     ? '<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📁 <span>Προβολή αρχείου: <b>'+esc(ARCH_VIEW.name)+'</b> ('+esc(ARCH_VIEW.archivedAt)+')</span><button class="btn pri" id="bBack" style="flex:none;padding:7px 12px">← Τρέχον τουρνουά</button></div>'
     : (nt ? '<div class="notice">📢 '+esc(nt)+'</div>' : '');
   if (ARCH_VIEW) document.getElementById('bBack').onclick = backToLive;
-  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
-  if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones; document.getElementById('bCats').onclick = openCats;
+  document.getElementById('adminBar').innerHTML = (ADMIN && !ARCH_VIEW) ? '<div class="abar"><button class="btn" id="bSettings">⚙️ Ρυθμίσεις σελίδας</button><button class="btn" id="bStats">📊 Στατιστικά</button><button class="btn" id="bNames">✏️ Ονόματα παικτών</button><button class="btn" id="bPhones">📇 Τηλέφωνα</button><button class="btn" id="bCats">🏷️ Κατηγορίες</button><button class="btn" id="bWd">🚪 Αποχωρήσεις</button><button class="btn" id="bExport">⬇️ Εξαγωγή</button><button class="btn" id="bImport">⬆️ Εισαγωγή</button><button class="btn" id="bNewT">🆕 Νέο τουρνουά</button></div>' : '';
+  if (ADMIN && !ARCH_VIEW){ document.getElementById('bSettings').onclick = openSettings; document.getElementById('bNames').onclick = openNames; document.getElementById('bPhones').onclick = openPhones; document.getElementById('bCats').onclick = openCats; document.getElementById('bWd').onclick = openWithdraw;
     document.getElementById('bStats').onclick = openStats;
     document.getElementById('bExport').onclick = openExport; document.getElementById('bImport').onclick = openImport;
     document.getElementById('bNewT').onclick = openNewTournament; }
@@ -907,11 +917,13 @@ function cardHtml(o){
     var rc = o.done ? (w ? ' w' : ' l') : '';
     if (seed && isByeSeed(seed)) rc += ' bye';
     var sc = '';
-    if (o.done && !o.auto) sc = wo ? (w?'W':'–') : (rFrame(r) ? rBoard(r,1,side) : sets[side==='A'?0:1]);
+    if (o.done && !o.auto) sc = wo ? (w?'Α/Α':'–') : (rFrame(r) ? rBoard(r,1,side) : sets[side==='A'?0:1]);
+    if (o.wd) sc = w ? 'Α/Α' : '–';
+    var wdS = seed && isWd(seed);
     if (isL) sc = isFrameS(LS) ? (LS.cur ? '<span style="color:var(--err);font-weight:600">'+bScore(LS,LS.cur,side)+'</span>' : '') : lw[side==='A'?0:1] + (LS.cur ? ' <span style="color:var(--err);font-weight:600">·'+bScore(LS,LS.cur,side)+'</span>' : '');
-    return '<div class="pr'+rc+'">'+(MB_ON ? '' : '<span class="sd">'+(seed||'')+'</span>')+'<span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt">'+esc(pname(seed))+'</span>'+hcBadge(seed):esc(cardPh(x)))+'</span>'+(x && x.l && wCode(x.l) ? '<span class="drop" title="Έρχεται ως ηττημένος του '+wCode(x.l)+'">'+wCode(x.l)+'</span>' : '')+'<span class="sc">'+sc+'</span></div>';
+    return '<div class="pr'+rc+'">'+(MB_ON ? '' : '<span class="sd">'+(seed||'')+'</span>')+'<span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt'+(wdS?' wdn':'')+'">'+esc(pname(seed))+'</span>'+(wdS?'<span class="wdb" title="Αποχώρησε από το τουρνουά (Withdrawn)">'+WD_BADGE+'</span>':'')+hcBadge(seed):esc(cardPh(x)))+'</span>'+(x && x.l && wCode(x.l) ? '<span class="drop" title="Έρχεται ως ηττημένος του '+wCode(x.l)+'">'+wCode(x.l)+'</span>' : '')+'<span class="sc">'+sc+'</span></div>';
   }
-  var when = o.auto ? T('ByeText') : (whenText(r) || (m.id==='GF-2' ? 'Μόνο αν κερδίσει ο παίκτης των ηττημένων' : ''));
+  var when = o.wd ? 'Αποχώρηση · Withdrawn' : (o.auto ? T('ByeText') : (wo ? 'Άνευ αγώνα · W/O' : (whenText(r) || (m.id==='GF-2' ? 'Μόνο αν κερδίσει ο παίκτης των ηττημένων' : ''))));
   if (isL) when = '🔴 LIVE' + (LS.cur && !isFrameS(LS) ? ' · Σετ '+LS.cur.n : '');
   return '<div class="'+cls+'" data-id="'+m.id+'" id="c-'+m.id+'">' +
     (o.stale && ADMIN ? '<span class="warn" title="Το αποτέλεσμα αφορά άλλους παίκτες">⚠️</span>' : '') +
@@ -1116,7 +1128,7 @@ function listItem(o, showSets){
   var ca = '', cb = '';
   if (o.done){
     var st = setsOf(r);
-    res = '<span class="res">'+(wo?'W.O.':rScoreText(r))+'</span>';
+    res = '<span class="res">'+(wo?'Α/Α (W/O)':rScoreText(r))+'</span>';
     ca = r.Winner==='A' ? ' w':' l'; cb = r.Winner==='B' ? ' w':' l';
     if (showSets && !wo){
       var parts=[]; for(var s=1;s<=3;s++){ if(r['S'+s+'Inn']||r['S'+s+'A']||r['S'+s+'B']) parts.push((rBoard(r,s,'A')||0)+'-'+(rBoard(r,s,'B')||0)+' ('+(r['S'+s+'Inn']||'?')+' '+esc(T('InningsShort'))+')'); }
@@ -1274,7 +1286,7 @@ function renderPlayers(){
       return '<tr><td style="width:70px;text-align:left;font-weight:700;color:var(--gold2)">'+(medal[r[0]]||'')+' '+r[0]+'</td><td style="text-align:left">'+cells+'</td></tr>';
     }).join('') + '</table></div><h3 class="sub">'+esc(T('StatsTitle'))+'</h3>';
   var h = sh + '<div class="scroll" style="padding:4px 8px"><table class="tbl"><thead><tr><th>Νο</th><th>Παίκτης</th><th>Κατάσταση</th><th>Ν-Η</th><th>Σετ</th><th>Καραμ.</th><th>'+esc(T('Innings'))+'</th><th>Γ.Μ.Ο.</th><th>Καλ. Μ.Ο.</th><th>Μεγ. σερί</th>'+'<th>Τηλέφωνο</th></tr></thead><tbody>'+rows+'</tbody></table></div>' +
-    '<div style="font-size:12px;color:var(--muted);margin-top:8px">Γ.Μ.Ο. = γενικός μέσος όρος (καραμπόλες ÷ '+esc(T('Innings')).toLowerCase()+'). Καλ. Μ.Ο. = καλύτερος μέσος όρος σε έναν αγώνα. Μεγ. σερί = περισσότερες συνεχόμενες καραμπόλες σε μία επίσκεψη. Οι νίκες W.O. δεν μετρούν στους μέσους όρους.</div>';
+    '<div style="font-size:12px;color:var(--muted);margin-top:8px">Γ.Μ.Ο. = γενικός μέσος όρος (καραμπόλες ÷ '+esc(T('Innings')).toLowerCase()+'). Καλ. Μ.Ο. = καλύτερος μέσος όρος σε έναν αγώνα. Μεγ. σερί = περισσότερες συνεχόμενες καραμπόλες σε μία επίσκεψη. Οι νίκες άνευ αγώνα (W/O) δεν μετρούν στους μέσους όρους.</div>';
   document.getElementById('t-players').innerHTML = h;
   var en = document.getElementById('editNames'); if (en) en.onclick = openNames;
 }
@@ -1292,6 +1304,7 @@ document.getElementById('ov').addEventListener('click', function(e){ if (e.targe
 
 function openMatch(id){
   var o = R[id];
+  if (o.wd){ openDlg('<h3>'+esc(T('MatchWord'))+' '+o.def.no+' — '+esc(roundName(o.def))+'</h3><div class="sumline">🚪 <b>'+esc(pname(o.loser))+'</b> αποχώρησε από το τουρνουά (Withdrawn).</div><div class="sumline">Προκρίνεται άνευ αγώνα (W/O): <b>'+esc(pname(o.winner))+'</b></div>'); return; }
   if (o.auto){ openDlg('<h3>'+esc(T('MatchWord'))+' '+o.def.no+' — '+esc(roundName(o.def))+'</h3><div class="sumline">'+esc(T('ByeText'))+': <b>'+esc(pname(o.winner))+'</b></div>'); return; }
   if (!ARCH_VIEW && liveValid(id)){ if (canScore()) resumeLive(id); else viewLive(id); return; }
   if (ADMIN && !ARCH_VIEW) openEdit(id); else openView(id);
@@ -1310,7 +1323,7 @@ function openView(id){
   var fr = rFrame(r), hca = rHc(r,'A'), hcb = rHc(r,'B');
   var hcl = '<div class="meta" style="text-align:center;margin-top:-6px">'+(fr ? 'Αγώνας στους <b>'+rRace(r)+'</b>' : '')+((hca||hcb) ? (fr?' · ':'')+'Αβάντζο: <b>'+esc(shortN(nA))+' '+hca+'</b> – <b>'+esc(shortN(nB))+' '+hcb+'</b>' : '')+'</div>';
   if (!fr && !hca && !hcb) hcl = '';
-  var body = hcl + '<div class="players"><div class="pn'+(r.Winner==='A'?' w':'')+'">'+esc(nA)+'</div><div class="big">'+(wo?'W.O.':rScoreText(r))+'</div><div class="pn'+(r.Winner==='B'?' w':'')+'">'+esc(nB)+'</div></div>' + ctr;
+  var body = hcl + '<div class="players"><div class="pn'+(r.Winner==='A'?' w':'')+'">'+esc(nA)+'</div><div class="big">'+(wo?'Α/Α <small style="font-size:.5em">(W/O)</small>':rScoreText(r))+'</div><div class="pn'+(r.Winner==='B'?' w':'')+'">'+esc(nB)+'</div></div>' + ctr;
   var hasT = !!(r.MatchT || r.S1T);
   if (!wo){
     body += '<table class="stbl"><thead><tr><th>'+(fr?'':'Σετ')+'</th><th>'+esc(shortN(nA))+'</th><th>'+esc(shortN(nB))+'</th><th>'+esc(T('InningsShort'))+'</th><th>Μ.Ο.</th>'+(hasT?'<th>⏱</th>':'')+'</tr></thead><tbody>';
@@ -1325,7 +1338,7 @@ function openView(id){
     var mha = matchHR(r,'A'), mhb = matchHR(r,'B');
     if (mha || mhb) body += '<tr><td style="font-size:11px">Μεγ. σερί</td><td><b>'+(mha||'–')+'</b></td><td><b>'+(mhb||'–')+'</b></td><td></td><td></td>'+(hasT?'<td></td>':'')+'</tr>';
     body += '</tbody></table>' + ((mha||mhb) ? '<div class="meta" style="margin-top:6px">Σε παρένθεση: μεγαλύτερο σερί του σετ.</div>' : '') + matchSheetHtml(r, nA, nB) + ((hca||hcb) ? '<div class="meta">«Καραμπ.» = καραμπόλες που έγιναν (χωρίς το αβάντζο). Ο Μ.Ο. μετρά μόνο αυτές.</div>' : '') + (hasT ? '<div class="meta">⏱ Χρόνος: από το πρώτο σπάσιμο. Σύν. = όλος ο αγώνας μαζί με τα διαλείμματα.</div>' : '');
-  } else body += '<div class="sumline">Νίκη χωρίς αγώνα (W.O.) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
+  } else body += '<div class="sumline">Νίκη άνευ αγώνα (W/O · Forfeit) για <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
 var APP_VER = 'v3.6-test';
@@ -1375,8 +1388,8 @@ function openEdit(id){
         '<td><input type="number" inputmode="numeric" min="0" id="s'+s+'hb" placeholder="μεγ." value="'+esc(r['S'+s+'HB']||'')+'"></td><td></td><td></td></tr>';
     }
     h += '</tbody></table>';
-    h += '<label class="chk"><input type="checkbox" id="fWO"'+(r.WO==='Y'?' checked':'')+'> Νίκη χωρίς αγώνα (W.O.)</label>';
-    h += '<div id="woPick" class="frm hide" style="grid-template-columns:1fr"><div><label>Νικητής W.O.</label><select id="fWOW" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px"><option value="A">'+esc(nA)+'</option><option value="B">'+esc(nB)+'</option></select></div></div>';
+    h += '<label class="chk"><input type="checkbox" id="fWO"'+(r.WO==='Y'?' checked':'')+'> Νίκη άνευ αγώνα — ο αντίπαλος δεν προσήλθε (W/O · Forfeit)</label>';
+    h += '<div id="woPick" class="frm hide" style="grid-template-columns:1fr"><div><label>Νικητής άνευ αγώνα (W/O)</label><select id="fWOW" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px"><option value="A">'+esc(nA)+'</option><option value="B">'+esc(nB)+'</option></select></div></div>';
     h += '<div class="sumline" id="sum">–</div>';
   } else {
     h += '<div class="sumline">Οι παίκτες δεν είναι ακόμη γνωστοί. Μπορείτε να ορίσετε ημερομηνία, ώρα και τραπέζι από τώρα.</div>';
@@ -1412,7 +1425,7 @@ function openEdit(id){
       }
       var need = EC.frame ? 1 : 2;
       var sum = document.getElementById('sum');
-      if (wo){ var w=document.getElementById('fWOW').value; sum.innerHTML='Νικητής: <b>'+esc(w==='A'?nA:nB)+'</b> (W.O.)'; return; }
+      if (wo){ var w=document.getElementById('fWOW').value; sum.innerHTML='Νικητής: <b>'+esc(w==='A'?nA:nB)+'</b> άνευ αγώνα (W/O)'; return; }
       if (a>=need || b>=need) sum.innerHTML = 'Νικητής: <b>'+esc(a>b?nA:nB)+'</b>'+(EC.frame?'':' ('+Math.max(a,b)+'–'+Math.min(a,b)+')');
       else sum.innerHTML = (EC.frame ? 'Χωρίς νικητή ακόμη' : 'Σετ: '+a+' – '+b)+(a+b?' · ο αγώνας δεν έχει ολοκληρωθεί':' · χωρίς αποτέλεσμα (αποθηκεύεται μόνο το πρόγραμμα)');
     };
@@ -1566,7 +1579,7 @@ function exportResultsCsv(){
     if (!o.pA && !o.pB && !r.Date) return;
     var st = (o.done && !o.auto && r.Winner) ? setsOf(r) : ['',''];
     var t = (o.done && !o.auto) ? matchTotals(r) : {pa:0,pb:0,inn:0};
-    var note = o.auto ? 'BYE' : (r.WO==='Y' ? 'W.O.' : '');
+    var note = o.wd ? 'Α/Α (W/O) – Αποχώρηση' : (o.auto ? 'BYE' : (r.WO==='Y' ? 'Α/Α (W/O)' : ''));
     lines.push([m.no, roundName(m), r.Date||'', r.Time||'', r.Table||'',
       o.pA?pname(o.pA):'', o.pB?pname(o.pB):'', st[0], st[1],
       r.S1A||'', r.S1B||'', r.S1Inn||'', r.S2A||'', r.S2B||'', r.S2Inn||'', r.S3A||'', r.S3B||'', r.S3Inn||'',
@@ -1727,7 +1740,7 @@ function openNewTournament(){
     var opts = { name:name, newTitle:val('ntTitle'), keepPlayers:document.getElementById('ntKeep').checked,
                  clearNotice:document.getElementById('ntNotice').checked, champion: ch ? pname(ch) : '' };
     api('archiveAndReset',[PIN,opts],function(nd){ DATA=nd; ARCHIVE=null; closeDlg(); render();
-      if (!opts.keepPlayers && DATA.settings && DATA.settings.HCP) api('saveSettings',[PIN,{HCP:''}],function(d){ DATA=d; render(); }); uiAlert('Έτοιμο! Το τουρνουά αποθηκεύτηκε στο Αρχείο. Βάλτε τώρα τα ονόματα για το νέο τουρνουά (✏️ Ονόματα παικτών).'); },
+      if (DATA.settings && (DATA.settings.Withdrawn || (!opts.keepPlayers && DATA.settings.HCP))) api('saveSettings',[PIN,opts.keepPlayers ? {Withdrawn:''} : {HCP:'',Withdrawn:''}],function(d){ DATA=d; render(); }); uiAlert('Έτοιμο! Το τουρνουά αποθηκεύτηκε στο Αρχείο. Βάλτε τώρα τα ονόματα για το νέο τουρνουά (✏️ Ονόματα παικτών).'); },
       function(m){ document.getElementById('ntErr').textContent = m; });
     }, 'Ναι, νέο τουρνουά');
   };
@@ -2657,7 +2670,7 @@ function shareTextMatch(id){
   if (o.done){
     var ss = setsOf(r), sets = [];
     for (var s = 1; s <= 3; s++) if (r['S'+s+'A'] !== '' && r['S'+s+'A'] != null && (r['S'+s+'W'])) sets.push(rBoard(r,s,'A') + '–' + rBoard(r,s,'B'));
-    return '🏆 ' + pname(o.winner) + ' νίκησε!\n' + nA + ' ' + (r.WO==='Y' ? 'W.O.' : rScoreText(r).replace(' – ','–')) + ' ' + nB + '\n' + head + (sets.length && !rFrame(r) ? '\nΣετ: ' + sets.join(', ') : '') + '\nΛεπτομέρειες:';
+    return '🏆 ' + pname(o.winner) + ' νίκησε!\n' + nA + ' ' + (r.WO==='Y' ? 'Α/Α (W/O)' : rScoreText(r).replace(' – ','–')) + ' ' + nB + '\n' + head + (sets.length && !rFrame(r) ? '\nΣετ: ' + sets.join(', ') : '') + '\nΛεπτομέρειες:';
   }
   var when = whenText(r, true);
   return '📅 ' + head + '\n' + nA + ' – ' + nB + (when ? '\n' + when : '') + '\nΠρόγραμμα & live σκορ:';
@@ -2778,6 +2791,22 @@ function liveTick(){
 setTimeout(liveTick, 8000);
 
 /* ---------- Admin: player names ---------- */
+function openWithdraw(){
+  var W = wdMap();
+  var h = '<h3>🚪 Αποχωρήσεις παικτών <small style="color:var(--muted);font-weight:500">(Withdrawals)</small></h3>' +
+    '<div class="meta">Τσεκάρετε όποιον αποχώρησε οριστικά από το τουρνουά. Οι αγώνες που έχει ήδη παίξει μένουν ως έχουν· σε όλους τους επόμενους ο αντίπαλος προκρίνεται <b>άνευ αγώνα (W/O)</b>. Στο πλαίσιο εμφανίζεται με το σήμα <span class="wdb">'+WD_BADGE+'</span>. Ξε-τσεκάρετε για αναίρεση.</div>' +
+    '<div class="names" style="grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px">' +
+    DATA.players.filter(function(p){ return !isByeSeed(p.seed); }).map(function(p){ return '<label class="chk" style="margin:0"><input type="checkbox" data-wd="'+p.seed+'"'+(W[p.seed]?' checked':'')+'> '+esc(p.name)+'</label>'; }).join('') +
+    '</div><div class="err" id="wErr"></div><div class="btns"><button class="btn" onclick="closeDlg()">Άκυρο</button><button class="btn pri" id="wSave">Αποθήκευση</button></div>';
+  openDlg(h);
+  document.getElementById('wSave').onclick = function(){
+    var list = []; Array.prototype.forEach.call(document.querySelectorAll('[data-wd]'), function(c){ if (c.checked) list.push(c.getAttribute('data-wd')); });
+    var added = list.filter(function(x){ return !W[x]; }).map(function(x){ return pname(+x); });
+    var go = function(){ api('saveSettings',[PIN,{Withdrawn:list.join(',')}],function(d){ DATA=d; closeDlg(); render(); toast('✅ Αποθηκεύτηκε'); },function(m){ document.getElementById('wErr').textContent=m; }); };
+    if (added.length) uiConfirm('Αποχώρηση: '+added.join(', ')+'\n\nΟι επόμενοι αγώνες τους θα δοθούν άνευ αγώνα (W/O) στους αντιπάλους. Συνέχεια;', go, 'Αποχώρηση');
+    else go();
+  };
+}
 function openNames(){
   var h = '<h3>Ονόματα παικτών</h3><div class="meta">Με τη σειρά του πίνακα (1–16). Το handicap ορίζεται πλέον από τις 🏷️ Κατηγορίες.</div>' +
     '<div class="names" style="grid-template-columns:auto 1fr">' +
