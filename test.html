@@ -57,12 +57,18 @@
   .mbdir{position:relative}.mbdir .lo{color:#d4433e}.mbdir .wi{color:#2fb377}
   .mbprint{position:absolute;right:0;top:-4px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer;color:var(--text)}
   .ptitle{display:none}
+  #printArea{display:none}
+  .ppclip{position:relative;overflow:hidden;contain:paint;clip-path:inset(0)}
+  .ppclip .mbb{position:absolute;left:0;top:0;transform-origin:0 0}
+  .pphead{text-align:center;font-size:14px;margin:0 0 8px;color:#111}.pphead small{color:#555;font-size:11px}
+  .ppage{break-inside:avoid;page-break-inside:avoid}
   @media (max-width:700px){ .mbprint{position:static;margin-left:auto} .mbdir{gap:10px;justify-content:flex-start;align-items:center;font-size:12px} }
   @media print{
     html,html.light{--bg:#fff !important;--bg2:#fff !important;--card:#fff !important;--card2:#fff !important;--line:#9aa5ae !important;--text:#111 !important;--muted:#444 !important;--dim:#666 !important;--fg:0,0,0 !important;--gold:#7a5a00 !important;--gold2:#6b4f00 !important;--win2:#1a7a4c !important}
     html,body{background:#fff !important;color:#111}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    header,nav,#demoBanner,#liveBanners,#notice,#adminBar,#champ,.foot,.mbprint,.ov,.loading,#t-schedule,#t-results,#t-players,#t-archive{display:none !important}
+    header,nav,main,.ov,.loading{display:none !important}
+    #printArea{display:block !important}
     main{padding:0;max-width:none}
     .ptitle{display:block;text-align:center;font-size:13px;margin:0 0 6px}
     .mbdir{margin:0 0 4px;font-size:13px}
@@ -981,22 +987,57 @@ function renderBracket(){
   requestAnimationFrame(function(){ drawLines(); mbFit(true); });
 }
 function printAsk(){
-  openDlg('<h3>🖨️ Εκτύπωση πλαισίου</h3><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Διαλέξτε μέγεθος χαρτιού. Το πλαίσιο τυπώνεται οριζόντια, σε μία σελίδα, σε λευκό φόντο. Το A3 βγαίνει πιο ευανάγνωστο.</div>' +
-    '<div style="display:flex;gap:10px"><button type="button" class="btn" style="flex:1;padding:14px" data-ps="A4">A4</button><button type="button" class="btn" style="flex:1;padding:14px" data-ps="A3">A3</button></div>');
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ps]'), function(b){ b.onclick = function(){ closeDlg(); setTimeout(function(){ printBracket(b.getAttribute('data-ps')); }, 150); }; });
+  var b = function(part, size, label, sub){ return '<button type="button" class="btn" style="flex:1;padding:12px;text-align:left" data-pp="'+part+'" data-ps="'+size+'"><b>'+label+'</b><br><small style="color:var(--muted);font-weight:500">'+sub+'</small></button>'; };
+  openDlg('<h3>🖨️ Εκτύπωση πλαισίου</h3><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Τυπώνεται οριζόντια σε λευκό φόντο. Για να διαβάζεται άνετα σε A4, τυπώστε κάθε πλαίσιο σε δική του σελίδα και ενώστε τα δύο φύλλα δίπλα-δίπλα (Ηττημένοι αριστερά, Νικητές δεξιά).</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' +
+      b('WL','A4','📄📄 Και τα δύο — 2 σελίδες A4','Ηττημένοι + Νικητές, ίδια κλίμακα για να ενώνονται') +
+      '<div style="display:flex;gap:8px">' + b('W','A4','Μόνο Νικητές','1 σελίδα A4') + b('L','A4','Μόνο Ηττημένοι','1 σελίδα A4') + '</div>' +
+      '<div style="display:flex;gap:8px">' + b('all','A3','Ολόκληρο σε A3','1 σελίδα') + b('all','A4','Ολόκληρο σε A4','μικρά γράμματα') + '</div>' +
+    '</div>');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pp]'), function(x){ x.onclick = function(){ closeDlg(); setTimeout(function(){ printBracket(x.getAttribute('data-ps'), x.getAttribute('data-pp')); }, 150); }; });
 }
-function printBracket(size){
-  var el = document.getElementById('t-bracket'), L = el._mb, b = document.getElementById('b-M'), fit = document.getElementById('mbFit');
+function printBracket(size, part){
+  var el = document.getElementById('t-bracket'), L = el._mb, b = document.getElementById('b-M');
   if (!L || !b) return;
+  part = part || 'all';
   var mm = 3.78, pg = size === 'A3' ? [420, 297] : [297, 210];
-  var w = (pg[0] - 16) * mm, h = (pg[1] - 16) * mm - 40, k = Math.min(w / L.w, h / L.h);
+  var pw = (pg[0] - 12) * mm, ph = (pg[1] - 12) * mm - 34;
+  var mid = L.cols[6].x - MB.gap/2;
+  var parts = { L: { x0: 0, x1: mid + 6, name: T('SecL'), col:'#d4433e', al:'flex-end' },
+                W: { x0: mid - 6, x1: L.w, name: T('SecW'), col:'#2fb377', al:'flex-start' },
+                all: { x0: 0, x1: L.w, name: '', al:'center' } };
+  var list = part === 'WL' ? ['L','W'] : [part];
+  var maxW = 0; list.forEach(function(k){ maxW = Math.max(maxW, parts[k].x1 - parts[k].x0); });
+  var k = Math.min(pw / maxW, ph / L.h);
+  var title = esc(T('Title')) + ' · ' + new Date().toLocaleDateString('el-GR');
+  function halfHtml(x0, x1){   // a copy of the board holding only the columns of this half, shifted to start at 0
+    var c = b.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function(e){ e.removeAttribute('id'); });
+    Array.prototype.slice.call(c.children).forEach(function(e){
+      if (e.tagName.toLowerCase() === 'svg'){
+        e.setAttribute('viewBox', x0+' 0 '+(x1 - x0)+' '+L.h); e.setAttribute('width', x1 - x0); e.setAttribute('height', L.h); return;
+      }
+      var left = parseFloat(e.style.left) || 0;
+      if (left < x0 - 1 || left >= x1) { e.parentNode.removeChild(e); return; }
+      e.style.left = (left - x0) + 'px';
+    });
+    return c.innerHTML;
+  }
+  var html = list.map(function(key, i){
+    var q = parts[key], w = (q.x1 - q.x0) * k;
+    return '<div class="ppage"'+(i ? ' style="break-before:page;page-break-before:always"' : '')+'>' +
+      '<div class="pphead"><b>'+title+'</b>'+(q.name ? ' — <span style="color:'+q.col+'">'+esc(q.name)+'</span>' : '')+(part==='WL' ? ' <small>(φύλλο '+(i+1)+' από 2 · '+(key==='L' ? 'μπαίνει αριστερά' : 'μπαίνει δεξιά')+')</small>' : '')+'</div>' +
+      '<div style="display:flex;justify-content:'+q.al+'"><div class="ppclip" style="width:'+Math.ceil(w)+'px;height:'+Math.ceil(L.h*k)+'px">' +
+      '<div class="mbb" style="width:'+(q.x1 - q.x0)+'px;height:'+L.h+'px;transform:scale('+k+')">' + halfHtml(q.x0, q.x1) + '</div></div></div></div>';
+  }).join('');
+  var pa = document.getElementById('printArea') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'printArea'}));
+  pa.innerHTML = html;
   var st = document.getElementById('pStyle') || document.head.appendChild(Object.assign(document.createElement('style'), {id:'pStyle'}));
-  st.textContent = '@page{size:'+size+' landscape;margin:8mm}';
+  st.textContent = '@page{size:'+size+' landscape;margin:6mm}';
   document.body.classList.add('printing');
-  b.style.transform = 'scale('+k+')'; fit.style.width = Math.ceil(L.w*k)+'px'; fit.style.height = Math.ceil(L.h*k)+'px';
-  var done = function(){ window.removeEventListener('afterprint', done); document.body.classList.remove('printing'); mbFit(); };
+  var done = function(){ window.removeEventListener('afterprint', done); document.body.classList.remove('printing'); pa.innerHTML = ''; };
   window.addEventListener('afterprint', done);
-  setTimeout(function(){ window.print(); setTimeout(function(){ if (document.body.classList.contains('printing')) done(); }, 1500); }, 60);
+  setTimeout(function(){ window.print(); setTimeout(function(){ if (document.body.classList.contains('printing') && !window.matchMedia('print').matches) done(); }, 2000); }, 80);
 }
 function mbFit(first){
   var sc = document.getElementById('mbScroll'), fit = document.getElementById('mbFit'), b = document.getElementById('b-M'), el = document.getElementById('t-bracket');
