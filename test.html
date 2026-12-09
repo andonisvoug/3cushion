@@ -54,7 +54,28 @@
   .mbmid{position:absolute;top:0;width:0;border-left:1px dashed var(--line);opacity:.8}
   .mbtag{position:absolute;text-align:center;font-size:11px;color:var(--gold2);font-weight:600}
   .mbdir{display:flex;justify-content:center;gap:26px;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin:0 0 8px}
-  .mbdir .lo{color:#d4433e}.mbdir .wi{color:#2fb377}
+  .mbdir{position:relative}.mbdir .lo{color:#d4433e}.mbdir .wi{color:#2fb377}
+  .mbprint{position:absolute;right:0;top:-4px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer;color:var(--text)}
+  .ptitle{display:none}
+  @media (max-width:700px){ .mbprint{position:static;margin-left:auto} .mbdir{gap:10px;justify-content:flex-start;align-items:center;font-size:12px} }
+  @media print{
+    html,html.light{--bg:#fff !important;--bg2:#fff !important;--card:#fff !important;--card2:#fff !important;--line:#9aa5ae !important;--text:#111 !important;--muted:#444 !important;--dim:#666 !important;--fg:0,0,0 !important;--gold:#7a5a00 !important;--gold2:#6b4f00 !important;--win2:#1a7a4c !important}
+    html,body{background:#fff !important;color:#111}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    header,nav,#demoBanner,#liveBanners,#notice,#adminBar,#champ,.foot,.mbprint,.ov,.loading,#t-schedule,#t-results,#t-players,#t-archive{display:none !important}
+    main{padding:0;max-width:none}
+    .ptitle{display:block;text-align:center;font-size:13px;margin:0 0 6px}
+    .mbdir{margin:0 0 4px;font-size:13px}
+    .mbsec .scroll{overflow:hidden;border:0;padding:0;background:#fff}
+    .mbfit{overflow:hidden}
+    html,body,main{width:auto !important;min-width:0 !important;overflow:hidden}
+    .m{border-color:#888 !important;box-shadow:none}
+    .m .mh{background:#eef1f3}
+    .m .pr.w{background:#e3f4ea}
+    .m.islive .mh span:last-child{color:#c00}
+    .mbmid{border-left-color:#aaa}
+    .mbsec{page-break-inside:avoid;break-inside:avoid}
+  }
   .col{display:flex;flex-direction:column;width:210px;flex:none}
   .col .rh{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;text-align:center;height:22px}
   .col .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
@@ -755,9 +776,12 @@ function champion(){
 function pname(seed){ return seed ? DATA.players[seed-1].name : ''; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function wCode(id){ var m = /^W(\d)-(\d+)$/.exec(id || ''); return m ? 'ABCD'.charAt(+m[1]-1) + m[2] : ''; }   // winners-side spot codes, like a paper bracket: A1…A8, B1…B4, C1–C2, D1
+var MB_ON = false;   // true while the mirrored bracket is drawn: spot codes instead of match/seed numbers
 function cardPh(x){
   if (x.l && wCode(x.l)) return 'Ηττημένος ' + wCode(x.l);
   if (x.w && wCode(x.w)) return 'Νικητής ' + wCode(x.w);
+  if (MB_ON && x.w && BY_ID[x.w].id === 'L6-1') return 'Νικητής Ηττημένων';
+  if (MB_ON && x.w) return 'Νικητής προηγ. αγώνα';
   return placeholder(x);
 }
 function placeholder(x){
@@ -879,13 +903,13 @@ function cardHtml(o){
     var sc = '';
     if (o.done && !o.auto) sc = wo ? (w?'W':'–') : (rFrame(r) ? rBoard(r,1,side) : sets[side==='A'?0:1]);
     if (isL) sc = isFrameS(LS) ? (LS.cur ? '<span style="color:var(--err);font-weight:600">'+bScore(LS,LS.cur,side)+'</span>' : '') : lw[side==='A'?0:1] + (LS.cur ? ' <span style="color:var(--err);font-weight:600">·'+bScore(LS,LS.cur,side)+'</span>' : '');
-    return '<div class="pr'+rc+'"><span class="sd">'+(seed||'')+'</span><span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt">'+esc(pname(seed))+'</span>'+hcBadge(seed):esc(cardPh(x)))+'</span>'+(x && x.l && wCode(x.l) ? '<span class="drop" title="Έρχεται ως ηττημένος του '+wCode(x.l)+'">'+(seed ? '↙'+wCode(x.l) : '')+'</span>' : '')+'<span class="sc">'+sc+'</span></div>';
+    return '<div class="pr'+rc+'">'+(MB_ON ? '' : '<span class="sd">'+(seed||'')+'</span>')+'<span class="nm'+(seed?' nmw':' ph')+'">'+(seed?'<span class="nmt">'+esc(pname(seed))+'</span>'+hcBadge(seed):esc(cardPh(x)))+'</span>'+(x && x.l && wCode(x.l) ? '<span class="drop" title="Έρχεται ως ηττημένος του '+wCode(x.l)+'">'+(seed ? 'Ηττ. '+wCode(x.l) : '')+'</span>' : '')+'<span class="sc">'+sc+'</span></div>';
   }
   var when = o.auto ? T('ByeText') : (whenText(r) || (m.id==='GF-2' ? 'Μόνο αν κερδίσει ο παίκτης των ηττημένων' : ''));
   if (isL) when = '🔴 LIVE' + (LS.cur && !isFrameS(LS) ? ' · Σετ '+LS.cur.n : '');
   return '<div class="'+cls+'" data-id="'+m.id+'" id="c-'+m.id+'">' +
     (o.stale && ADMIN ? '<span class="warn" title="Το αποτέλεσμα αφορά άλλους παίκτες">⚠️</span>' : '') +
-    '<div class="mh"><span class="no">'+(wCode(m.id) ? '<span class="code">'+wCode(m.id)+'</span>' : '')+esc(T('MatchWord'))+' '+m.no+'</span><span>'+esc(when)+'</span></div>' +
+    '<div class="mh"><span class="no">'+(wCode(m.id) ? '<span class="code">'+wCode(m.id)+'</span>' : '')+(MB_ON ? '' : esc(T('MatchWord'))+' '+m.no)+'</span><span>'+esc(when)+'</span></div>' +
     row(o.pA,'A',m.a) + row(o.pB,'B',m.b) + '</div>';
 }
 
@@ -936,13 +960,16 @@ function renderBracket(){
     return '<div class="mbh'+(c.side==='L'?' lo':(c.side==='F'?' fi':''))+'" style="left:'+c.x+'px;width:'+MB.cw+'px">'+esc(c.name)+(c.place?'<small>↓ '+esc(c.place)+'</small>':'')+'</div>';
   }).join('');
   var cards = '';
+  MB_ON = true;
   L.cols.forEach(function(c){ c.ids.forEach(function(id){
     var p = L.pos[id];
     cards += '<div class="mbc" style="left:'+p.x+'px;top:'+p.y+'px;width:'+MB.cw+'px">'+cardHtml(R[id])+'</div>';
   }); });
+  MB_ON = false;
   var l6 = L.pos['L6-1'];
   var tags = '<div class="mbtag" style="left:'+(l6.x)+'px;top:'+(l6.y+52)+'px;width:'+MB.cw+'px">➜ Ο νικητής πάει στον Μεγάλο Τελικό</div>';
-  var html = '<div class="sec mbsec"><div class="mbdir"><span class="lo">⇦ '+esc(T('SecL'))+'</span><span class="wi">'+esc(T('SecW'))+' ⇨</span></div>' +
+  var html = '<div class="sec mbsec"><div class="mbdir"><span class="lo">⇦ '+esc(T('SecL'))+'</span><span class="wi">'+esc(T('SecW'))+' ⇨</span><button type="button" class="mbprint" id="mbPrint">🖨️ Εκτύπωση</button></div>' +
+    '<div class="ptitle"><b>'+esc(T('Title'))+'</b> · '+esc(T('Subtitle'))+' · '+new Date().toLocaleDateString('el-GR')+'</div>' +
     '<div class="scroll" id="mbScroll"><div class="mbfit" id="mbFit"><div class="mbb" id="b-M" style="width:'+L.w+'px;height:'+L.h+'px">' +
     '<div class="mbmid" style="left:'+mid+'px;height:'+L.h+'px"></div><svg class="lines" width="'+L.w+'" height="'+L.h+'"></svg>' + heads + cards + tags +
     '</div></div></div></div>';
@@ -950,7 +977,26 @@ function renderBracket(){
   document.querySelector('main').classList.toggle('wide', TAB==='bracket');
   bindCards(el);
   el._mb = L;
+  document.getElementById('mbPrint').onclick = printAsk;
   requestAnimationFrame(function(){ drawLines(); mbFit(true); });
+}
+function printAsk(){
+  openDlg('<h3>🖨️ Εκτύπωση πλαισίου</h3><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Διαλέξτε μέγεθος χαρτιού. Το πλαίσιο τυπώνεται οριζόντια, σε μία σελίδα, σε λευκό φόντο. Το A3 βγαίνει πιο ευανάγνωστο.</div>' +
+    '<div style="display:flex;gap:10px"><button type="button" class="btn" style="flex:1;padding:14px" data-ps="A4">A4</button><button type="button" class="btn" style="flex:1;padding:14px" data-ps="A3">A3</button></div>');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ps]'), function(b){ b.onclick = function(){ closeDlg(); setTimeout(function(){ printBracket(b.getAttribute('data-ps')); }, 150); }; });
+}
+function printBracket(size){
+  var el = document.getElementById('t-bracket'), L = el._mb, b = document.getElementById('b-M'), fit = document.getElementById('mbFit');
+  if (!L || !b) return;
+  var mm = 3.78, pg = size === 'A3' ? [420, 297] : [297, 210];
+  var w = (pg[0] - 16) * mm, h = (pg[1] - 16) * mm - 40, k = Math.min(w / L.w, h / L.h);
+  var st = document.getElementById('pStyle') || document.head.appendChild(Object.assign(document.createElement('style'), {id:'pStyle'}));
+  st.textContent = '@page{size:'+size+' landscape;margin:8mm}';
+  document.body.classList.add('printing');
+  b.style.transform = 'scale('+k+')'; fit.style.width = Math.ceil(L.w*k)+'px'; fit.style.height = Math.ceil(L.h*k)+'px';
+  var done = function(){ window.removeEventListener('afterprint', done); document.body.classList.remove('printing'); mbFit(); };
+  window.addEventListener('afterprint', done);
+  setTimeout(function(){ window.print(); setTimeout(function(){ if (document.body.classList.contains('printing')) done(); }, 1500); }, 60);
 }
 function mbFit(first){
   var sc = document.getElementById('mbScroll'), fit = document.getElementById('mbFit'), b = document.getElementById('b-M'), el = document.getElementById('t-bracket');
