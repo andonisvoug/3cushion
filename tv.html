@@ -161,6 +161,8 @@
   #fr.wait,#fr.off{right:17rem;top:1.55rem;padding:.45rem 1.2rem;border-radius:.7rem;font-size:1.5rem;line-height:2rem;font-weight:700}
   #fr.wait{color:#1a1400;background:var(--gold2)}#fr.wait i{background:#8a6400;width:1rem;height:1rem}
   #fr.off{color:#fff;background:rgba(200,30,30,.95)}#fr.off i{background:#fff;width:1rem;height:1rem;animation:bl .8s infinite}
+  #wt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(10,20,30,.92);border:.25rem solid var(--gold);border-radius:1.6rem;padding:2rem 4rem;text-align:center;font-size:3rem;font-weight:800;color:#fff;display:none;box-shadow:0 1rem 4rem rgba(0,0,0,.6)}
+  #wt small{display:block;font-size:1.6rem;font-weight:600;color:var(--dim);margin-bottom:.6rem}#wt b{color:var(--gold2);font-size:5rem;display:block;margin-top:.4rem}
   #msg{position:fixed;left:10px;bottom:10px;z-index:9;font:13px system-ui;color:#fff;padding:5px 9px;border-radius:6px;display:none}
 </style>
 </head>
@@ -178,7 +180,7 @@
   var EVERY = 2500, ROTATE = 20000, WIN_HOLD = 90000;
   var q = {}; location.search.replace(/[?&]([^=&]+)=?([^&]*)/g, function(_, k, v){ q[k] = decodeURIComponent(v); });
   var stage = document.getElementById('stage'), msg = document.getElementById('msg');
-  stage.innerHTML = '<div id="board"></div><div id="vid"></div><div id="fr"></div>';
+  stage.innerHTML = '<div id="board"></div><div id="vid"></div><div id="fr"></div><div id="wt"></div>';
   var board = document.getElementById('board'), vidBox = document.getElementById('vid'), vb = document.getElementById('vb');
   /* ---- video (YouTube live) ---- */
   var CHANNEL = q.ch || 'UCucBSQXGArDB7wueSeQ6yog';      // 3 Cushion Chania
@@ -450,6 +452,14 @@
       else t = (o.seq ? '#'+o.seq+' · ' : '') + 'πριν ' + ago(age);
     }
     frEl.className = cls; frEl.innerHTML = '<i></i>' + t; frEl.style.display = (FR.okAt || cls) ? '' : 'none';
+    var wt = o && o.wt, we = document.getElementById('wt');
+    if (we){
+      if (wt && !o.done){
+        var left = Math.max(0, wt.left - (now - FR.okAt)/1000), mm = Math.floor(left/60), ss = Math.floor(left%60);
+        we.innerHTML = wt.ns ? '<small>Μη προσέλευση</small>🏳️ ' + esc(wt.who) : (left > 0 ? '<small>Αναμονή για</small>' + esc(wt.who) + '<b>' + mm + ':' + ('0'+ss).slice(-2) + '</b>' : '<small>Ο χρόνος αναμονής έληξε</small>⌛ ' + esc(wt.who));
+        we.style.display = 'block';
+      } else we.style.display = 'none';
+    }
   }
   setInterval(paintFr, 1000);
 
