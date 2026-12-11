@@ -1742,7 +1742,7 @@ function bindCards(el){
    Modals
    ================================================================ */
 function openDlg(html){ document.getElementById('dlg').innerHTML = '<button class="x" onclick="closeDlg()">×</button>' + html; document.getElementById('ov').classList.add('show'); }
-function closeDlg(){ document.getElementById('ov').classList.remove('show'); try { applyTheme(); } catch(e){} }
+function closeDlg(){ openView._cur = null; document.getElementById('ov').classList.remove('show'); try { applyTheme(); } catch(e){} }
 document.getElementById('ov').addEventListener('click', function(e){ if (e.target.id==='ov') closeDlg(); });
 
 function openMatch(id){
@@ -1753,7 +1753,8 @@ function openMatch(id){
   if (ADMIN && !ARCH_VIEW) openEdit(id); else openView(id);
 }
 
-function openView(id){
+function openView(id, noRefresh){
+  openView._cur = id;
   var o = R[id], m = o.def, r = o.rec;
   var head = '<h3>Αγώνας '+m.no+' — '+esc(roundName(m))+(ARCH_VIEW?'':' <button class="shmini" data-share="'+id+'" title="Κοινοποίηση">📤</button>')+'</h3><div class="meta">'+esc(whenText(r,true))+'</div>';
   var nA = o.pA ? pname(o.pA) : placeholder(m.a), nB = o.pB ? pname(o.pB) : placeholder(m.b);
@@ -1764,7 +1765,13 @@ function openView(id){
     var ss2 = schedSection(o);
     openDlg(head + dlHtml + '<div class="players"><div class="pn">'+esc(nA)+'</div><div class="x" style="color:var(--muted)">vs</div><div class="pn">'+esc(nB)+'</div></div>'+ctr+(ss2 || '<div class="empty" style="padding:10px">Ο αγώνας δεν έχει παιχτεί ακόμη.</div>'));
     if (ss2) bindSched(o, function(){ openView(id); });
-    if (ss2 && !openView._fresh){ openView._fresh = 1; loadProps(function(){ openView._fresh = 0; if (document.getElementById('pForm') && !document.getElementById('pForm').innerHTML) openView(id); }); }
+    if (ss2 && !noRefresh){   // fetch the latest proposals once, then redraw only if this same window is still open and untouched
+      var tok = openView._tok = (openView._tok || 0) + 1;
+      loadProps(function(){
+        var pf = document.getElementById('pForm');
+        if (tok === openView._tok && openView._cur === id && document.getElementById('ov').classList.contains('show') && pf && !pf.innerHTML) openView(id, true);
+      });
+    }
     return;
   }
   var ss = setsOf(r), wo = r.WO==='Y';
@@ -1789,7 +1796,7 @@ function openView(id){
   } else body += '<div class="sumline">'+esc(T('WoText'))+' — '+esc(T('WoForfeit'))+'. Νικητής: <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v4.0';
+var APP_VER = 'v4.0.1';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
