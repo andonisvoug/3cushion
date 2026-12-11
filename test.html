@@ -110,6 +110,12 @@
   .pbt .btn[disabled]{opacity:.45}
   .dlc.pp{background:#2f8fd4}
   .codes td{padding:6px 8px}
+  .mbh .rdl{display:table;margin:3px auto 0;font-size:10.5px;font-weight:700;text-transform:none;letter-spacing:0;border-radius:4px;padding:1px 6px;background:rgba(76,122,150,.18);color:var(--text)}
+  .mbh .rdl.warn{background:#d98a1c;color:#fff}.mbh .rdl.over{background:#c62828;color:#fff}.mbh .rdl.fin{background:rgba(47,179,119,.18);color:#2fb377}
+  .rdbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}.rdh{font-weight:700;margin-bottom:6px}
+  .rdt{width:100%;border-collapse:collapse;font-size:13.5px}.rdt th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:3px 6px}.rdt td{padding:5px 6px;border-top:1px solid var(--line)}
+  .rdt td:nth-child(2),.rdt td:nth-child(3),.rdt th:nth-child(2),.rdt th:nth-child(3){white-space:nowrap;text-align:right}
+  .rdt tr.warn td:nth-child(2){color:#d98a1c;font-weight:700}.rdt tr.over td:nth-child(2){color:var(--err);font-weight:700}.rdt tr.fin td{color:var(--muted)}
   .sugg{font-style:normal;color:#2fb377;font-weight:600}
   .dlgrid{display:grid;grid-template-columns:1fr 150px;gap:6px 10px;align-items:center}.dlgrid label{font-size:13px;font-weight:600}
   .odrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.odh{font-size:13px}.odp{font-size:14px;margin:3px 0 6px}
@@ -1005,7 +1011,7 @@ function sectionHtml(key, title, color, rounds){
 function ids(prefix, n){ var a=[]; for(var i=1;i<=n;i++) a.push(prefix+'-'+i); return a; }
 
 /* ---- mirrored bracket: losers to the left, winners to the right, final at the far right ---- */
-var MB = { cw:196, gap:34, slot:94, top:46, bot:34 };
+var MB = { cw:196, gap:34, slot:94, top:62, bot:34 };
 function mbLayout(){
   var showGF2 = !!(R['GF-2'] && (R['GF-2'].active || R['GF-2'].rec));
   var cols = [], KLn = KL(), KWn = KW(), p = 3, r;
@@ -1029,7 +1035,7 @@ function renderBracket(){
   var L = mbLayout(), el = document.getElementById('t-bracket');
   var wIdx = L.w0, mid = L.cols[wIdx].x - MB.gap/2;
   var heads = L.cols.map(function(c){
-    return '<div class="mbh'+(c.side==='L'?' lo':(c.side==='F'?' fi':''))+'" style="left:'+c.x+'px;width:'+MB.cw+'px">'+esc(c.name)+(c.place?'<small>↓ '+esc(c.place)+'</small>':'')+'</div>';
+    return '<div class="mbh'+(c.side==='L'?' lo':(c.side==='F'?' fi':''))+'" style="left:'+c.x+'px;width:'+MB.cw+'px">'+esc(c.name)+(c.place?'<small>↓ '+esc(c.place)+'</small>':'')+(function(){ var k = c.r === 'GF2' ? '' : (c.r === 'GF' ? 'GF' : c.r), st = k ? roundStat(k) : null; return st && st.txt ? '<span class="rdl '+st.cls+'">'+esc(st.txt)+'</span>' : ''; })()+'</div>';
   }).join('');
   var cards = '';
   MB_ON = true;
@@ -1289,6 +1295,33 @@ function autoSchedule(force){   // admin only: give every ready match without a 
   if (!changed && !force) return;
   AUTOSCHED_BUSY = true;
   api2('saveSettings', [PIN, { Sched: kvJoin(S) }], function(d){ AUTOSCHED_BUSY = false; DATA = d; render(); if (force) toast('📅 Οι ώρες προτάθηκαν'); }, function(){ AUTOSCHED_BUSY = false; });
+}
+function roundStat(k){   // {d:deadline, done, total, cls:'ok'|'warn'|'over'|'fin', txt}
+  var ms = DEF.filter(function(m){ return rdKey(m) === k && m.id !== 'GF-2'; }).map(function(m){ return R[m.id]; });
+  var real = ms.filter(function(o){ return o && !o.auto; }), total = real.length, done = real.filter(function(o){ return o.done; }).length;
+  var d = dlOn() ? (kvParse(DATA.settings.Deadlines)[k] || '') : '';
+  var allDone = ms.length && ms.every(function(o){ return o && o.done; });
+  if (!d && !allDone) return { d:'', done:done, total:total, cls:'', txt:'' };
+  if (allDone) return { d:d, done:done, total:total, cls:'fin', txt:'✅ Ολοκληρώθηκε' };
+  var ms2 = dlEnd(d) - Date.now(), warnH = +T('DlWarnH') || 48;
+  if (ms2 < 0) return { d:d, done:done, total:total, cls:'over', txt:'⚠️ Έληξε ' + fmtDate(d) };
+  return { d:d, done:done, total:total, cls: ms2/3600000 <= warnH ? 'warn' : 'ok', txt:'⏳ έως ' + fmtDate(d) };
+}
+function roundDlLine(){   // short line for the TV: the rounds in progress and their deadlines
+  return stageRounds().map(function(x){ var st = roundStat(x.k); return (st.d && st.cls !== 'fin') ? { n:x.name, t:fmtDate(st.d), c:st.cls, d:st.d } : null; })
+    .filter(Boolean).sort(function(a,b){ return a.d < b.d ? -1 : 1; })
+    .reduce(function(acc, x){ var g = acc.filter(function(q){ return q.d === x.d; })[0]; if (g) g.n += ' + ' + x.n; else acc.push(x); return acc; }, []).slice(0, 3);
+}
+function roundDlBox(){
+  if (!dlOn() || !kvParse(DATA.settings.Deadlines) || !Object.keys(kvParse(DATA.settings.Deadlines)).length) return '';
+  var st = stageRounds(), groups = [];
+  st.forEach(function(x){ var r = roundStat(x.k); var g = groups.filter(function(q){ return q.d === r.d && r.d; })[0];
+    if (g){ g.names.push(x.name); g.done += r.done; g.total += r.total; g.fin = g.fin && r.cls === 'fin'; }
+    else groups.push({ d:r.d, names:[x.name], done:r.done, total:r.total, fin: r.cls === 'fin', r:r }); });
+  return '<div class="rdbox"><div class="rdh">⏳ Προθεσμίες γύρων</div><table class="rdt"><thead><tr><th>Γύρος</th><th>Προθεσμία</th><th>Παίχτηκαν</th></tr></thead><tbody>' +
+    groups.map(function(g){ var r = g.fin ? {cls:'fin', txt:'✅ Ολοκληρώθηκε'} : roundStat(stageRounds().filter(function(x){ return x.name === g.names[0]; })[0].k);
+      return '<tr class="'+r.cls+'"><td>'+esc(g.names.join(' + '))+'</td><td>'+(g.d ? esc(fmtDate(g.d)) : '—')+(r.cls==='over'?' <b>⚠️</b>':(r.cls==='warn'?' <b>⏳</b>':''))+'</td><td>'+(g.fin ? '✅ ' : '')+g.done+'/'+g.total+'</td></tr>'; }).join('') +
+    '</tbody></table></div>';
 }
 function stageRounds(){   // rounds in play order, as they first appear in the schedule
   var seen = {}, out = [];
@@ -1600,7 +1633,7 @@ window.upcomingForTV = function(max){
   // order: dated today or later → no date yet → postponed (date already passed, no result) at the bottom
   var grp = function(o){ var dd = (o.rec && o.rec.Date) || ((suggOf(o.def.id)||{}).date); return !dd ? 1 : (dd < today ? 2 : 0); };
   list.sort(function(a,b){ var ga = grp(a), gb = grp(b); if (ga !== gb) return ga - gb; return sortKey(a)<sortKey(b)?-1:1; });
-  return { title: T('Title'), items: list.slice(0, max||6).map(function(o){
+  return { title: T('Title'), dl: roundDlLine(), items: list.slice(0, max||6).map(function(o){
     var r = o.rec || {}, ca = o.pA ? catOf(pname(o.pA)) : null, cb = o.pB ? catOf(pname(o.pB)) : null; var sgq = (!r.Date && suggOf(o.def.id)) || {};
     return { no:o.def.no, rd:roundName(o.def), date: (r.Date||sgq.date) ? fmtDate(r.Date||sgq.date) : '', time: r.Time||sgq.time||'', table: r.Table||(r.Date?'':sgq.table)||'', today: (r.Date||sgq.date)===today, post: !!(r.Date && r.Date < today),
       a: o.pA ? pname(o.pA) : placeholder(o.def.a), b: o.pB ? pname(o.pB) : placeholder(o.def.b), ka: !!o.pA, kb: !!o.pB,
@@ -1614,7 +1647,7 @@ function renderSchedule(){
   var waiting = DEF.map(function(m){return R[m.id];}).filter(function(o){ return o.active && !o.done && (!o.pA || !o.pB) && o.rec && (o.rec.Date||o.rec.Time); });
   var liv = liveIds();
   up = up.filter(function(o){ return liv.indexOf(o.def.id) < 0; });
-  var h = (liv.length ? '<h3 class="sub" style="margin-top:0;color:var(--err)">'+esc(T('PlayingNow'))+'</h3>' + liveBannerHtml() : '') +
+  var h = roundDlBox() + (liv.length ? '<h3 class="sub" style="margin-top:0;color:var(--err)">'+esc(T('PlayingNow'))+'</h3>' + liveBannerHtml() : '') +
     '<h3 class="sub"'+(liv.length?'':' style="margin-top:0"')+'>'+esc(T('Upcoming'))+'</h3>' + (up.length ? '<div class="list">'+up.map(function(o){return listItem(o);}).join('')+'</div>' : '<div class="empty">Δεν υπάρχουν αγώνες σε αναμονή.</div>');
   if (waiting.length){
     waiting.sort(function(a,b){ return sortKey(a)<sortKey(b)?-1:1; });
@@ -1796,7 +1829,7 @@ function openView(id, noRefresh){
   } else body += '<div class="sumline">'+esc(T('WoText'))+' — '+esc(T('WoForfeit'))+'. Νικητής: <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v4.0.1';
+var APP_VER = 'v4.1-test';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -3343,7 +3376,8 @@ setInterval(function(){
 var DEMO = (function(){
   var names = ['Γ. Παπαδάκης','Μ. Χατζηδάκης','Ν. Μαρκογιαννάκης','Δ. Βασιλάκης','Κ. Σπανουδάκης','Α. Κοντάκης','Π. Ξυλούρης','Σ. Μανουσάκης',
                'Ε. Τζανάκης','Ι. Λιονάκης','Χ. Καλογεράκης','Θ. Αρχοντάκης','Λ. Φραγκιαδάκης','Β. Δασκαλάκης','Ρ. Μαυρομμάτης','Φ. Σταυρουλάκης'];
-  var db = { settings:{AppLink:'https://script.google.com/macros/s/DEMO/exec', Title:'3-Cushion Chania', Format:'2 νικηφόρα σετ · 15 καραμπόλες ανά σετ · όριο 35 ιστορίες'},
+  var dd = function(n){ var d = new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
+  var db = { settings:{Deadlines:'W1='+dd(-12)+';L1='+dd(1)+';W2='+dd(1)+';L2='+dd(6)+';W3='+dd(6)+';L3='+dd(10)+';W4='+dd(10)+';L4='+dd(13)+';L5='+dd(16)+';L6='+dd(19)+';GF='+dd(22), AppLink:'https://script.google.com/macros/s/DEMO/exec', Title:'3-Cushion Chania', Format:'2 νικηφόρα σετ · 15 καραμπόλες ανά σετ · όριο 35 ιστορίες'},
     players: names.map(function(n,i){return {seed:i+1,name:n};}), matches:{} };
   function demoCode(n,c){ var k = String(n).trim().toUpperCase(); if (String(c) !== '1234' && !(db.codes && db.codes[k] === String(c))) throw new Error('Λάθος κωδικός (στο demo δουλεύει και το 1234)'); return true; }
   function res(id, d, t, tbl, sets, pa, pb){

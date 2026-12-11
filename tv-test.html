@@ -163,6 +163,9 @@
   #fr.off{color:#fff;background:rgba(200,30,30,.95)}#fr.off i{background:#fff;width:1rem;height:1rem;animation:bl .8s infinite}
   #wt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(10,20,30,.92);border:.25rem solid var(--gold);border-radius:1.6rem;padding:2rem 4rem;text-align:center;font-size:3rem;font-weight:800;color:#fff;display:none;box-shadow:0 1rem 4rem rgba(0,0,0,.6)}
   #wt small{display:block;font-size:1.6rem;font-weight:600;color:var(--dim);margin-bottom:.6rem}#wt b{color:var(--gold2);font-size:5rem;display:block;margin-top:.4rem}
+  .idle2 .dlr{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-top:.6rem;font-size:1.25rem;color:var(--dim)}
+  .idle2 .dlr span{background:rgba(255,255,255,.06);border-radius:.5rem;padding:.2rem .8rem}.idle2 .dlr b{color:#fff}
+  .idle2 .dlr .warn{background:rgba(217,138,28,.25)}.idle2 .dlr .over{background:rgba(198,40,40,.35)}
   #msg{position:fixed;left:10px;bottom:10px;z-index:9;font:13px system-ui;color:#fff;padding:5px 9px;border-radius:6px;display:none}
 </style>
 </head>
@@ -343,7 +346,7 @@
           '<div class="vs"><span>'+nm(m.a, m.ka, m.ca)+'</span><span class="x">vs</span><span class="r">'+nm(m.b, m.kb, m.cb)+'</span></div></div>';
       };
       board.innerHTML = '<div class="idle2"><div class="top"><img src="'+LOGO+'" alt=""><div><div class="t">'+esc((UPC && UPC.title) || '3-Cushion Chania')+'</div>' +
-        '<div class="s">Κανένας αγώνας σε εξέλιξη αυτή τη στιγμή</div></div><div class="clk num" id="nowclk">'+now()+'</div></div>' +
+        '<div class="s">Κανένας αγώνας σε εξέλιξη αυτή τη στιγμή</div>'+((UPC && UPC.dl && UPC.dl.length) ? '<div class="dlr">'+UPC.dl.map(function(x){ return '<span class="'+esc(x.c)+'">⏳ '+esc(x.n)+': έως <b>'+esc(x.t)+'</b></span>'; }).join('')+'</div>' : '')+'</div><div class="clk num" id="nowclk">'+now()+'</div></div>' +
         '<div class="nx"><div><h2>ΕΠΟΜΕΝΟΙ ΑΓΩΝΕΣ</h2><div class="nxl">'+up.slice(0,6).map(row).join('')+'</div></div>' +
         '<div class="nxq"><div class="yt"><img src="'+QRYT+'" alt=""><div><b>▶ Live στο YouTube</b><br>@3CushionChania</div></div>' +
         '<div><img src="'+QR+'" alt=""><div><b>Πρόγραμμα & αποτελέσματα</b><br>tinyurl.com/3cushionschania</div></div></div></div></div>';
@@ -397,7 +400,7 @@
     try { var w = appFrame && appFrame.contentWindow; var u = w && w.upcomingForTV && w.upcomingForTV(6); if (u) UPC = u; } catch(e){}
   }
   function demoUpcoming(){
-    return { title:'3-Cushion Chania', items:[
+    return { title:'3-Cushion Chania', dl:[{n:'Γύρος 2 + Γύρος Η1',t:'Σάβ 20/12',c:'warn'},{n:'Ημιτελικά + Γύρος Η2',t:'Πέμ 25/12',c:'ok'}], items:[
       { no:14, rd:'Γύρος 2', date:'Τρί 8/12', time:'16:30', table:'1', today:true, a:'ΙΓΓΛΕΖΑΚΗΣ Β.', b:'ΧΑΤΟΥΠΗΣ Α.', ka:true, kb:true, ca:'B', cb:'A' },
       { no:16, rd:'Γύρος 2', date:'Τρί 8/12', time:'18:00', table:'2', today:true, a:'ΜΑΡΚΟΥΛΑΚΗΣ Ν.', b:'ΚΩΝΣΤΑΝΤΙΝΙΔΗΣ Κ.', ka:true, kb:true, ca:'A+', cb:'' },
       { no:23, rd:'Ημιτελικά', date:'Πεμ 10/12', time:'19:00', table:'', a:'ΜΠΙΤΣΑΚΗΣ Δ.', b:'Νικητής Αγ. 14', ka:true, kb:false, ca:'C', cb:'' },
