@@ -1782,7 +1782,7 @@ function openMatch(id){
   var o = R[id];
   if (o.wd){ openDlg('<h3>'+esc(T('MatchWord'))+' '+o.def.no+' — '+esc(roundName(o.def))+'</h3><div class="sumline">🚪 <b>'+esc(pname(o.loser))+'</b> '+esc(T('WdLong'))+'.</div><div class="sumline">'+esc(T('WoText'))+' → <b>'+esc(pname(o.winner))+'</b></div>'); return; }
   if (o.auto){ openDlg('<h3>'+esc(T('MatchWord'))+' '+o.def.no+' — '+esc(roundName(o.def))+'</h3><div class="sumline">'+esc(T('ByeText'))+': <b>'+esc(pname(o.winner))+'</b></div>'); return; }
-  if (!ARCH_VIEW && liveValid(id)){ if (canScore()) resumeLive(id); else viewLive(id); return; }
+  if (!ARCH_VIEW && liveValid(id)){ if (canScore()) openScoring(id); else viewLive(id); return; }
   if (ADMIN && !ARCH_VIEW) openEdit(id); else openView(id);
 }
 
@@ -1829,7 +1829,7 @@ function openView(id, noRefresh){
   } else body += '<div class="sumline">'+esc(T('WoText'))+' — '+esc(T('WoForfeit'))+'. Νικητής: <b>'+esc(r.Winner==='A'?nA:nB)+'</b></div>';
   openDlg(head + body);
 }
-var APP_VER = 'v4.1';
+var APP_VER = 'v4.1.1-test';
 function shortN(n){ var p = String(n).trim().split(/\s+/); if (p.length<2) return n; var l = p[p.length-1]; return (/\.$/.test(l) || l.length<=2) ? p[0] : l; }   // «ΜΑΡΚΟΥΛΑΚΗΣ Ν.» → ΜΑΡΚΟΥΛΑΚΗΣ, «Γ. Παπαδάκης» → Παπαδάκης
 
 /* ---------- Admin: PIN ---------- */
@@ -1930,7 +1930,7 @@ function openEdit(id){
     if (clr) clr.onclick = function(){ uiConfirm('Διαγραφή αποτελέσματος;\n(Το πρόγραμμα διατηρείται)', function(){ doSave(id, true); }, 'Διαγραφή', true); };
   }
   document.getElementById('bSave').onclick = function(){ doSave(id, false); };
-  var bl = document.getElementById('bLive'); if (bl) bl.onclick = function(){ startLive(id); };
+  var bl = document.getElementById('bLive'); if (bl) bl.onclick = function(){ openScoring(id); };
 }
 
 function doSave(id, clearResult){
@@ -2777,6 +2777,31 @@ function startLive(id){
   SB = { id:id, mode:'score', S:S };
   closeDlg(); openSB();
 }
+function openScoring(id){   // always ask the server first: if someone is already scoring this match, carry on from their score
+  toast('⏳ Έλεγχος live…');
+  api2('getLive', [], function(m){
+    LIVEMAP = m || {};
+    if (liveValid(id)){ var S = LIVEMAP[id]; resumeLive(id); toast('▶ Συνέχεια από εκεί που σταμάτησε' + (S.by ? ' ο/η ' + S.by : '') + (S.seq ? ' (#' + S.seq + ')' : '')); }
+    else startLive(id);
+  }, function(){
+    uiConfirm('Δεν ήταν δυνατός ο έλεγχος με τον server (σύνδεση;).\n\nΑν ο αγώνας σκοράρεται ήδη από άλλο κινητό, θα ξεκινήσει από την αρχή και το σκορ εκείνου θα χαθεί. Συνέχεια;', function(){ if (liveValid(id)) resumeLive(id); else startLive(id); }, 'Συνέχεια');
+  });
+}
+function takeoverCheck(){   // while scoring: if another phone has moved this match on, switch to its score
+  if (!SB || SB.mode !== 'score' || !SB.S || LIVE_SYNC.busy || syncUnsent() || document.hidden) return;
+  var id = SB.id, mine = +SB.S.seq || 0;
+  api2('getLive', [], function(m){
+    if (!SB || SB.id !== id || SB.mode !== 'score' || LIVE_SYNC.busy || syncUnsent()) return;
+    LIVEMAP = m || {};
+    var S2 = LIVEMAP[id];
+    if (S2 && (+S2.seq || 0) > (+SB.S.seq || 0) && liveValid(id)){
+      SB.S = JSON.parse(JSON.stringify(S2)); LIVE_SYNC.okId = id; LIVE_SYNC.okSeq = +S2.seq || 0; LIVE_SYNC.last = null;
+      renderSB(); toast('🔄 Το σκορ ενημερώθηκε από άλλο κινητό' + (S2.by ? ' (' + S2.by + ')' : ''));
+    }
+  });
+}
+setInterval(takeoverCheck, 20000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(takeoverCheck, 300); });
 function resumeLive(id){
   SB = { id:id, mode:'score', S: JSON.parse(JSON.stringify(LIVEMAP[id])) };
   closeDlg(); openSB();
@@ -3097,8 +3122,7 @@ function openScorer(){
   openDlg(h);
   document.querySelectorAll('#dlg [data-sc]').forEach(function(el){ el.onclick = function(){
     var id = el.getAttribute('data-sc');
-    if (liveValid(id)) resumeLive(id);
-    else startLive(id);
+    openScoring(id);
   }; });
   var so = document.getElementById('spOut');
   if (so) so.onclick = function(){ SPIN = null; SCORER = null; try { sessionStorage.removeItem('tc_spin'); sessionStorage.removeItem('tc_sname'); } catch(e){} closeDlg(); render(); };
